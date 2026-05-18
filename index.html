@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Contatore di soldi Pugliese</title>
+<style>
+  :root {
+    --purple:#6B3FA0;--purple-pale:#F3EDFF;--purple-dark:#421F6D;
+    --green:#2ECC8C;--green-pale:#D4FAE8;--green-dark:#14684A;
+    --red:#E8476A;--red-pale:#FFE4EA;--red-dark:#AD1E3D;
+    --orange:#FA9410;--orange-pale:#FFF0D6;--orange-dark:#7A4800;
+    --yellow-pale:#FFFAD4;--yellow-dark:#7A5A00;
+    --crimson:#FF1744;--crimson-pale:#FFF0F0;--crimson-mid:#FF4569;--crimson-dark:#D50000;
+    --white:#FFFFFF;--bg:#F6F5FA;--text:#1A1A2E;--muted:#8888A8;--border:#E3DFF0;--shadow:rgba(107,63,160,0.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;}
+  #landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:white;position:relative;overflow:hidden;padding:40px 28px;}
+  #landing::before{content:'';position:absolute;width:320px;height:320px;border-radius:50%;background:var(--purple);opacity:0.07;top:-80px;right:-80px;}
+  #landing::after{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:var(--green);opacity:0.06;bottom:-50px;left:-50px;}
+  .landing-inner{text-align:center;position:relative;z-index:1;max-width:400px;width:100%;}
+  .landing-title{font-size:2rem;font-weight:900;color:var(--purple);line-height:1.15;margin-bottom:10px;}
+  .landing-sub{color:var(--muted);font-size:1rem;margin-bottom:18px;}
+  .lang-row{display:flex;justify-content:center;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+  .lang-btn{padding:7px 16px;border-radius:20px;border:2px solid var(--border);background:white;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.18s;color:var(--muted);}
+  .lang-btn.active{background:var(--purple);color:white;border-color:var(--purple);}
+  .landing-pills{display:flex;justify-content:center;gap:10px;margin-bottom:26px;flex-wrap:wrap;}
+  .pill{padding:5px 14px;border-radius:20px;font-size:0.78rem;font-weight:700;}
+  .pill-g{background:var(--green-pale);color:var(--green-dark);}
+  .pill-r{background:var(--red-pale);color:var(--red-dark);}
+  .pill-o{background:var(--orange-pale);color:var(--orange-dark);}
+  .pill-c{background:var(--crimson-pale);color:var(--crimson-dark);}
+  .btn-start{background:var(--purple);color:white;border:none;padding:16px 52px;border-radius:50px;font-size:1.1rem;font-weight:700;cursor:pointer;box-shadow:0 8px 28px rgba(107,63,160,0.30);transition:transform 0.15s;}
+  .btn-start:active{transform:scale(0.96);}
+  #app{display:none;min-height:100vh;}
+  .hdr{position:sticky;top:0;z-index:100;background:white;border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 10px var(--shadow);}
+  .hdr-title{font-size:0.82rem;font-weight:800;color:var(--purple);flex:1;line-height:1.2;}
+  .hdr-date{font-size:0.72rem;color:var(--muted);white-space:nowrap;}
+  .hdr-btn{border:none;border-radius:10px;padding:7px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;transition:opacity 0.15s;}
+  .hdr-btn:active{opacity:0.7;}
+  .btn-menu{background:var(--purple-pale);color:var(--purple);font-size:1rem;}
+  .btn-exit{background:var(--red-pale);color:var(--red-dark);}
+  .body{padding:14px 12px;display:flex;flex-direction:column;gap:14px;}
+  .card{background:white;border-radius:18px;padding:16px;box-shadow:0 3px 16px var(--shadow);border:1px solid var(--border);}
+  .card-title{font-size:1rem;font-weight:800;color:var(--text);margin-bottom:4px;}
+  .card-sub{font-size:0.75rem;margin-bottom:8px;}
+  .card-total{font-size:1.5rem;font-weight:900;margin-bottom:6px;}
+  .pct-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+  .pct-badge{font-size:0.72rem;font-weight:700;padding:3px 9px;border-radius:20px;display:flex;align-items:center;gap:3px;}
+  .pct-up{background:#D4FAE8;color:#14684A;}.pct-down{background:#FFE4EA;color:#AD1E3D;}.pct-neu{background:#F3EDFF;color:#421F6D;}
+  .switch-row{display:flex;gap:8px;margin-bottom:8px;}
+  .sw-btn{padding:5px 16px;border-radius:10px;border:none;font-size:0.78rem;font-weight:700;cursor:pointer;transition:all 0.18s;}
+  .sw-btn.active{color:white;}.sw-btn.inactive{background:var(--border);color:var(--muted);}
+  .chart-wrap{overflow-x:auto;overflow-y:hidden;border-radius:12px;background:var(--bg);-webkit-overflow-scrolling:touch;scrollbar-width:thin;margin-bottom:12px;}
+  .chart-wrap::-webkit-scrollbar{height:5px;}.chart-wrap::-webkit-scrollbar-track{background:var(--bg);}.chart-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+  canvas{display:block;}
+  .input-row{display:flex;gap:8px;margin-bottom:12px;}
+  .input-row input{border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;font-size:0.9rem;color:var(--text);background:var(--purple-pale);outline:none;transition:border-color 0.2s;}
+  .input-row input:focus{border-color:var(--purple);}
+  .input-row input.shake{border-color:var(--red);animation:shake 0.3s;}
+  .inp-label{flex:1;}.inp-val{width:90px;}
+  .btn-add{border:none;border-radius:12px;padding:10px 16px;font-size:1.3rem;font-weight:700;color:white;cursor:pointer;transition:transform 0.1s;}
+  .btn-add:active{transform:scale(0.93);}
+  .entry-list{display:flex;flex-direction:column;gap:6px;}
+  .entry-item{border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;animation:fadeIn 0.22s ease;}
+  .entry-row{display:flex;align-items:center;gap:6px;}
+  .entry-lbl{flex:1;font-size:0.88rem;font-weight:500;}
+  .entry-date{font-size:0.75rem;color:var(--muted);white-space:nowrap;}
+  .entry-val{font-size:0.9rem;font-weight:800;white-space:nowrap;}
+  .entry-del{border:none;background:none;font-size:0.85rem;color:var(--muted);cursor:pointer;padding:2px 6px;border-radius:6px;transition:background 0.15s;}
+  .entry-del:active{background:var(--red-pale);color:var(--red);}
+  .entry-badge{font-size:0.75rem;font-style:italic;font-weight:600;}
+  .warn-box{background:var(--orange-pale);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:0.82rem;color:var(--orange-dark);font-weight:600;display:none;}
+  /* Obiettivi */
+  .ob-form-card{background:var(--purple-pale);border-radius:14px;padding:14px;margin-bottom:12px;}
+  .ob-form-title{font-size:0.82rem;font-weight:800;color:var(--purple);margin-bottom:8px;}
+  .ob-input-row{display:flex;gap:8px;margin-bottom:8px;}
+  .ob-inp{border:1.5px solid var(--border);border-radius:10px;padding:9px 11px;font-size:0.85rem;background:white;color:var(--text);outline:none;transition:border-color 0.2s;}
+  .ob-inp:focus{border-color:var(--purple);}
+  .ob-inp-name{flex:1;}.ob-inp-price{width:110px;}
+  .ob-list{display:flex;flex-direction:column;gap:12px;}
+  .ob-card{background:white;border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 2px 8px var(--shadow);}
+  .ob-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .ob-card-name{font-size:0.95rem;font-weight:800;color:var(--text);}
+  .ob-card-pct{font-size:0.9rem;font-weight:900;color:var(--purple);}
+  .ob-bar-wrap{background:var(--bg);border-radius:8px;height:11px;overflow:hidden;margin-bottom:6px;}
+  .ob-bar-fill{height:100%;border-radius:8px;transition:width 0.4s ease;}
+  .ob-card-info{font-size:0.78rem;color:var(--muted);margin-bottom:10px;}
+  .ob-card-info span{font-weight:700;color:var(--purple);}
+  .ob-entry-row{display:flex;gap:8px;margin-bottom:8px;}
+  .ob-entry-list{display:flex;flex-direction:column;gap:5px;max-height:140px;overflow-y:auto;}
+  .ob-entry-item{display:flex;align-items:center;gap:6px;background:var(--purple-pale);border-radius:8px;padding:7px 10px;}
+  .ob-entry-lbl{flex:1;font-size:0.82rem;font-weight:500;}
+  .ob-entry-val{font-size:0.82rem;font-weight:800;color:var(--purple);}
+  .ob-entry-date{font-size:0.72rem;color:var(--muted);}
+  .ob-entry-del{border:none;background:none;color:var(--muted);cursor:pointer;font-size:0.8rem;padding:1px 5px;border-radius:5px;}
+  .ob-entry-del:active{background:var(--red-pale);color:var(--red);}
+  .ob-del-btn{border:none;background:var(--red-pale);color:var(--red-dark);border-radius:8px;padding:5px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;}
+  /* Sangue */
+  #card-sangue{border:2px solid #FF1744 !important;animation:pulse-sangue 1.8s ease-in-out infinite;}
+  #card-sangue .card-title{color:#FF1744 !important;}
+  #card-sangue .card-total{text-shadow:0 0 12px rgba(255,23,68,0.6);}
+  @keyframes pulse-sangue{0%,100%{box-shadow:0 0 14px rgba(255,23,68,0.40),0 0 36px rgba(255,23,68,0.18);border-color:#FF1744;}50%{box-shadow:0 0 28px rgba(255,23,68,0.75),0 0 60px rgba(255,23,68,0.35);border-color:#FF4569;}}
+  /* Modal */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:999;align-items:flex-end;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:white;border-radius:22px 22px 0 0;padding:22px 20px 36px;width:100%;max-width:480px;animation:slideUp 0.25s ease;}
+  .modal-title{font-size:1.1rem;font-weight:800;color:var(--purple);margin-bottom:16px;}
+  .modal-btn{width:100%;border:none;border-radius:14px;padding:14px;font-size:0.95rem;font-weight:700;cursor:pointer;margin-bottom:10px;transition:opacity 0.15s;}
+  .modal-btn:active{opacity:0.75;}.modal-cancel{background:var(--border);color:var(--muted);}
+  .confirm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;}
+  .confirm-overlay.open{display:flex;}
+  .confirm-box{background:white;border-radius:18px;padding:24px 20px;width:88%;max-width:340px;text-align:center;animation:fadeIn 0.2s ease;}
+  .confirm-title{font-size:1rem;font-weight:800;margin-bottom:8px;}
+  .confirm-sub{font-size:0.85rem;color:var(--muted);margin-bottom:18px;}
+  .confirm-btns{display:flex;gap:10px;}
+  .confirm-btns button{flex:1;border:none;border-radius:12px;padding:13px;font-size:0.9rem;font-weight:700;cursor:pointer;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  /* ── ROLE OVERLAY ── */
+  #role-overlay{position:fixed;inset:0;background:rgba(10,5,30,0.92);z-index:2000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+  #role-overlay.hidden{display:none;}
+  .role-box{background:white;border-radius:22px;padding:28px 24px;width:88%;max-width:320px;text-align:center;box-shadow:0 20px 60px rgba(107,63,160,0.35);}
+  .role-box-title{font-size:1.1rem;font-weight:900;color:var(--purple);margin-bottom:6px;}
+  .role-box-sub{font-size:0.8rem;color:var(--muted);margin-bottom:18px;}
+  .role-inp{width:100%;border:2px solid var(--border);border-radius:12px;padding:12px;font-size:1rem;text-align:center;font-weight:700;color:var(--text);outline:none;margin-bottom:12px;background:var(--purple-pale);}
+  .role-inp:focus{border-color:var(--purple);}
+  .role-inp.shake{border-color:var(--red);animation:shake 0.3s;}
+  .role-submit{width:100%;background:var(--purple);color:white;border:none;border-radius:12px;padding:13px;font-size:1rem;font-weight:700;cursor:pointer;margin-bottom:8px;}
+  .role-submit:active{opacity:0.85;}
+  .role-skip{background:none;border:none;color:var(--muted);font-size:0.82rem;cursor:pointer;text-decoration:underline;}
+  .role-badge{font-size:0.68rem;font-weight:800;padding:3px 9px;border-radius:20px;white-space:nowrap;}
+  .role-badge.admin{background:#1A1A2E;color:#FFD700;}
+  .role-badge.tester{background:var(--green-pale);color:var(--green-dark);}
+  .role-badge.user{background:var(--purple-pale);color:var(--purple);}
+
+  /* ── ADMIN PANEL ── */
+  #admin-panel.visible{display:block;}
+  .admin-card{background:#1A1A2E;border-radius:18px;padding:16px;color:white;}
+  .admin-title{font-size:1rem;font-weight:800;color:#FFD700;margin-bottom:4px;}
+  .admin-sub{font-size:0.75rem;color:rgba(255,255,255,0.5);margin-bottom:14px;}
+  .admin-section{background:rgba(255,255,255,0.07);border-radius:12px;padding:12px;margin-bottom:10px;}
+  .admin-section-title{font-size:0.78rem;font-weight:800;color:#FFD700;margin-bottom:8px;}
+  .admin-row{display:flex;gap:8px;margin-bottom:8px;}
+  .admin-inp{flex:1;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:8px 10px;font-size:0.85rem;color:white;outline:none;}
+  .admin-inp::placeholder{color:rgba(255,255,255,0.35);}
+  .admin-inp:focus{border-color:#FFD700;}
+  .admin-inp option{background:#1A1A2E;color:white;}
+  .admin-btn{background:#FFD700;color:#1A1A2E;border:none;border-radius:8px;padding:8px 14px;font-size:0.82rem;font-weight:700;cursor:pointer;white-space:nowrap;}
+  .admin-user-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;}
+  .admin-user-item{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.08);border-radius:8px;padding:8px 10px;}
+  .admin-user-id{font-size:0.72rem;color:rgba(255,255,255,0.4);min-width:24px;}
+  .admin-user-name{flex:1;font-size:0.85rem;font-weight:600;}
+  .admin-user-role{font-size:0.7rem;padding:2px 8px;border-radius:20px;font-weight:700;}
+  .admin-user-role.admin{background:#FFD700;color:#1A1A2E;}
+  .admin-user-role.tester{background:var(--green);color:white;}
+  .admin-user-role.user{background:rgba(255,255,255,0.15);color:white;}
+  .admin-user-del{background:none;border:none;color:rgba(255,255,255,0.3);cursor:pointer;font-size:0.85rem;padding:2px 6px;border-radius:4px;}
+  .admin-user-del:hover{color:#FF1744;}
+  .admin-fb-item{background:rgba(255,255,255,0.06);border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:0.78rem;}
+  .admin-fb-from{color:#FFD700;font-weight:700;font-size:0.72rem;margin-bottom:2px;}
+  .admin-empty{color:rgba(255,255,255,0.3);font-size:0.8rem;text-align:center;padding:10px;}
+
+  /* ── TESTER PANEL ── */
+  #tester-panel.visible{display:block;}
+  .tester-card{background:var(--green-pale);border:2px solid var(--green);border-radius:18px;padding:16px;}
+  .tester-title{font-size:1rem;font-weight:800;color:var(--green-dark);margin-bottom:4px;}
+  .tester-sub{font-size:0.75rem;color:var(--green-dark);margin-bottom:12px;opacity:0.8;}
+  .tester-inp{width:100%;border:1.5px solid var(--green);border-radius:10px;padding:9px 12px;font-size:0.85rem;background:white;color:var(--text);outline:none;margin-bottom:8px;resize:vertical;min-height:70px;font-family:inherit;}
+  .tester-inp:focus{border-color:var(--green-dark);}
+  .tester-send{background:var(--green);color:white;border:none;border-radius:10px;padding:10px 20px;font-size:0.88rem;font-weight:700;cursor:pointer;width:100%;}
+  .tester-feedback-list{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;}
+  .tester-fb-item{background:white;border-radius:10px;padding:9px 12px;font-size:0.8rem;border:1px solid var(--border);}
+  .tester-fb-meta{font-size:0.7rem;color:var(--muted);margin-top:3px;}
+
+  /* ── PROFILO UTENTE ── */
+  #user-profile-panel.visible{display:block;}
+  .profile-card{background:white;border:2px solid var(--purple);border-radius:18px;padding:16px;text-align:center;}
+  .profile-avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 10px;background:var(--purple-pale);}
+  .profile-avatar.tester{background:var(--green-pale);}
+  .profile-name{font-size:1.05rem;font-weight:900;color:var(--text);margin-bottom:2px;}
+  .profile-id{font-size:0.78rem;color:var(--muted);margin-bottom:10px;}
+  .profile-role-badge{display:inline-block;padding:5px 16px;border-radius:20px;font-size:0.82rem;font-weight:800;margin-bottom:14px;}
+  .profile-role-badge.tester{background:var(--green-pale);color:var(--green-dark);}
+  .profile-role-badge.user{background:var(--purple-pale);color:var(--purple);}
+  .profile-info-row{display:flex;justify-content:center;gap:16px;}
+  .profile-info-box{background:var(--bg);border-radius:12px;padding:10px 16px;text-align:center;}
+  .profile-info-val{font-size:1.1rem;font-weight:900;color:var(--purple);}
+  .profile-info-lbl{font-size:0.7rem;color:var(--muted);font-weight:600;}
+</style>
+</head>
+<body>
+
+<div id="landing">
+  <div class="landing-inner">
+    <div class="landing-title" data-i18n="appTitle">Contatore di soldi<br>Pugliese</div>
+    <div class="landing-sub"  data-i18n="appSub">Sperando che sta cosa sia utile</div>
+    <div class="lang-row" id="lang-row">
+      <button class="lang-btn active" onclick="setLang('it',this)">🇮🇹 IT</button>
+      <button class="lang-btn"        onclick="setLang('en',this)">🇬🇧 EN</button>
+      <button class="lang-btn"        onclick="setLang('es',this)">🇪🇸 ES</button>
+      <button class="lang-btn"        onclick="setLang('sk',this)">🇸🇰 SK</button>
+    </div>
+    <div class="landing-pills">
+      <span class="pill pill-g" data-i18n="navRisp">Risparmio</span>
+      <span class="pill pill-r" data-i18n="navSpesa">Spesa</span>
+      <span class="pill pill-o" data-i18n="navVeleno">Butto di veleno</span>
+      <span class="pill pill-c" data-i18n="navSangue">Butto di Sangue</span>
+    </div>
+    <button class="btn-start" onclick="startApp()" data-i18n="btnStart">Inizia</button>
+  </div>
+</div>
+
+<!-- ROLE OVERLAY — appare PRIMA di tutto, blocca la landing -->
+<div id="role-overlay">
+  <div class="role-box">
+
+    <!-- Login -->
+    <div id="overlay-login">
+      <div style="font-size:2rem;margin-bottom:6px;">🔐</div>
+      <div class="role-box-title">Accedi</div>
+      <div class="role-box-sub">Inserisci le tue credenziali</div>
+      <input id="login-username" class="role-inp" type="text"     placeholder="Username" maxlength="30" autocomplete="username"  onkeydown="if(event.key==='Enter')doLogin()">
+      <input id="login-password" class="role-inp" type="password" placeholder="Password" maxlength="50" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      <div id="login-error" style="color:var(--red);font-size:0.8rem;margin-bottom:10px;min-height:18px;"></div>
+      <button class="role-submit" onclick="doLogin()">Entra</button>
+      <button class="role-skip" onclick="showRegister()">Nuovo? Registrati</button>
+    </div>
+
+    <!-- Registrazione -->
+    <div id="overlay-register" style="display:none;">
+      <div style="font-size:2rem;margin-bottom:6px;">✍️</div>
+      <div class="role-box-title">Crea account</div>
+      <div class="role-box-sub">Scegli username e password</div>
+      <input id="reg-username" class="role-inp" type="text"     placeholder="Username (min 3 caratteri)" maxlength="30" autocomplete="username"  onkeydown="if(event.key==='Enter')doRegister()">
+      <input id="reg-password" class="role-inp" type="password" placeholder="Password (min 6 caratteri)"  maxlength="50" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()">
+      <input id="reg-password2" class="role-inp" type="password" placeholder="Ripeti password"             maxlength="50" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()">
+      <div id="reg-error" style="color:var(--red);font-size:0.8rem;margin-bottom:10px;min-height:18px;"></div>
+      <button class="role-submit" onclick="doRegister()">Crea account</button>
+      <button class="role-skip" onclick="showLogin()">Hai già un account? Accedi</button>
+    </div>
+
+    <!-- Bentornato (sessione salvata) -->
+    <div id="overlay-returning" style="display:none;">
+      <div style="font-size:2.2rem;margin-bottom:8px;" id="overlay-ret-emoji">👤</div>
+      <div class="role-box-title" id="overlay-ret-name"></div>
+      <div class="role-box-sub"  id="overlay-ret-sub"></div>
+      <button class="role-submit" onclick="confirmReturn()">Entra</button>
+      <button class="role-skip"   onclick="forceLogout()">Cambia account</button>
+    </div>
+
+  </div>
+</div>
+
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-title">Contatore di soldi Pugliese</div>
+    <span id="hdr-role-badge" class="role-badge user" style="display:none;"></span>
+    <div class="hdr-date" id="hdr-date"></div>
+    <button class="hdr-btn btn-menu" onclick="openMenu()">&#8943;</button>
+    <button class="hdr-btn" style="background:var(--red-pale);color:var(--red);" onclick="forceLogout()">↩ Logout</button>
+    <button class="hdr-btn btn-exit" onclick="confirmExit()" data-i18n="btnExit">Esci</button>
+  </div>
+  <div class="body">
+
+    <!-- ADMIN PANEL -->
+    <div id="admin-panel" style="display:none;">
+      <div class="admin-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <div class="admin-title">👑 Pannello Admin</div>
+          <button id="admin-refresh-btn" class="admin-btn" onclick="adminRefresh()" style="font-size:0.78rem;padding:6px 12px;">🔄 Aggiorna</button>
+        </div>
+        <div class="admin-sub">ID 1 — Accesso completo · dati in tempo reale</div>
+
+        <div class="admin-section">
+          <div class="admin-section-title">👥 Tutti gli utenti</div>
+          <div id="admin-user-stats" style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;"></div>
+          <div class="admin-user-list" id="admin-user-list"></div>
+        </div>
+
+        <div class="admin-section">
+          <div class="admin-section-title">🔄 Cambia ruolo utente</div>
+          <div style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-bottom:10px;">Promuovi a Tester (slot 2–10) o retrocedi a Utente. Non puoi creare nuovi ID.</div>
+          <div class="admin-row">
+            <select id="admin-target-user" class="admin-inp" style="flex:1;">
+              <option value="">— Seleziona utente —</option>
+            </select>
+            <select id="admin-new-role-sel" class="admin-inp" style="flex:none;width:100px;">
+              <option value="tester">🧪 Tester</option>
+              <option value="user">👤 Utente</option>
+            </select>
+            <button class="admin-btn" onclick="adminChangeRole()">Applica</button>
+          </div>
+          <div id="admin-role-msg" style="font-size:0.75rem;margin-top:6px;min-height:18px;"></div>
+        </div>
+
+        <div class="admin-section">
+          <div class="admin-section-title">💬 Feedback tester</div>
+          <div id="admin-feedback-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TESTER PANEL -->
+    <div id="tester-panel" style="display:none;">
+      <div class="tester-card">
+        <div class="tester-title">🧪 Area Tester</div>
+        <div class="tester-sub" id="tester-welcome"></div>
+        <textarea class="tester-inp" id="tester-feedback-text" placeholder="Scrivi il tuo feedback, suggerimenti o bug..."></textarea>
+        <button class="tester-send" onclick="sendTesterFeedback()">📤 Invia feedback</button>
+        <div class="tester-feedback-list" id="tester-feedback-list"></div>
+      </div>
+    </div>
+
+    <!-- PROFILO UTENTE -->
+    <div id="user-profile-panel" style="display:none;">
+      <div class="profile-card">
+        <div class="profile-avatar" id="profile-avatar">👤</div>
+        <div class="profile-name"  id="profile-name"></div>
+        <div class="profile-id"   id="profile-id-label"></div>
+        <div class="profile-role-badge" id="profile-role-badge"></div>
+        <div class="profile-info-row">
+          <div class="profile-info-box">
+            <div class="profile-info-val" id="profile-id-val">—</div>
+            <div class="profile-info-lbl">ID</div>
+          </div>
+          <div class="profile-info-box">
+            <div class="profile-info-val" id="profile-role-val">—</div>
+            <div class="profile-info-lbl">Ruolo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <div class="card-title" data-i18n="saldo">Saldo</div>
+        <div id="vel-info" style="font-size:0.78rem;color:var(--orange);font-weight:700;"></div>
+      </div>
+      <div class="card-total" id="saldo-val" style="color:var(--purple);">€ 0,00</div>
+      <div class="pct-row" id="pct-saldo"></div>
+      <div class="warn-box" id="warn-box"></div>
+      <div class="switch-row">
+        <button class="sw-btn active"   id="saldo-sw-day"   style="background:var(--purple);" onclick="saldoSwitch('day')"   data-i18n="oggi">Oggi</button>
+        <button class="sw-btn inactive" id="saldo-sw-month" onclick="saldoSwitch('month')" data-i18n="mese">Mese</button>
+      </div>
+      <div class="chart-wrap"><canvas id="chart-saldo" height="200"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-i18n="obTitle">Obiettivi di risparmio</div>
+      <div class="card-sub" style="color:var(--purple);" data-i18n="obSub">Risparmia verso un obiettivo — il totale è limitato al prezzo</div>
+      <div class="ob-form-card">
+        <div class="ob-form-title" data-i18n="obAdd">Aggiungi obiettivo</div>
+        <div class="ob-input-row">
+          <input class="ob-inp ob-inp-name"  id="ob-name"  type="text"   data-i18n-ph="obNamePh"  placeholder="Nome (es. Vacanza)">
+          <input class="ob-inp ob-inp-price" id="ob-price" type="number" data-i18n-ph="obPricePh" placeholder="€ prezzo" min="0" step="0.01">
+        </div>
+        <button class="btn-add" style="background:var(--purple);width:100%;border-radius:12px;font-size:0.92rem;padding:10px;" onclick="addObiettivo()" data-i18n="obAddBtn">+ Aggiungi</button>
+      </div>
+      <div class="ob-list" id="ob-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-i18n="navRisp">Risparmio</div>
+      <div class="card-total" id="total-risp" style="color:var(--green);">€ 0,00</div>
+      <div class="pct-row" id="pct-risp"></div>
+      <div class="switch-row">
+        <button class="sw-btn active"   id="risp-sw-day"   style="background:var(--green);" onclick="sectionSwitch('risp','day')"   data-i18n="oggi">Oggi</button>
+        <button class="sw-btn inactive" id="risp-sw-month" onclick="sectionSwitch('risp','month')" data-i18n="mese">Mese</button>
+      </div>
+      <div class="chart-wrap"><canvas id="chart-risp" height="200"></canvas></div>
+      <div class="input-row">
+        <input class="inp-label" id="risp-lbl" type="text"   data-i18n-ph="desc" placeholder="Descrizione...">
+        <input class="inp-val"   id="risp-val" type="number" placeholder="0" min="0" step="0.01">
+        <button class="btn-add" style="background:var(--green);" onclick="addEntry('risp')">+</button>
+      </div>
+      <div class="entry-list" id="list-risp"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-i18n="navSpesa">Spesa</div>
+      <div class="card-total" id="total-spesa" style="color:var(--red);">€ 0,00</div>
+      <div class="pct-row" id="pct-spesa"></div>
+      <div class="switch-row">
+        <button class="sw-btn active"   id="spesa-sw-day"   style="background:var(--red);" onclick="sectionSwitch('spesa','day')"   data-i18n="oggi">Oggi</button>
+        <button class="sw-btn inactive" id="spesa-sw-month" onclick="sectionSwitch('spesa','month')" data-i18n="mese">Mese</button>
+      </div>
+      <div class="chart-wrap"><canvas id="chart-spesa" height="200"></canvas></div>
+      <div class="input-row">
+        <input class="inp-label" id="spesa-lbl" type="text"   data-i18n-ph="desc" placeholder="Descrizione...">
+        <input class="inp-val"   id="spesa-val" type="number" placeholder="0" min="0" step="0.01">
+        <button class="btn-add" style="background:var(--red);" onclick="addEntry('spesa')">+</button>
+      </div>
+      <div class="entry-list" id="list-spesa"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-i18n="navVeleno">Butto di veleno</div>
+      <div class="card-sub" style="color:var(--orange);" data-i18n="velenSub">Risparmio emergenze</div>
+      <div class="card-total" id="total-veleno" style="color:var(--orange);">€ 0,00</div>
+      <div class="pct-row" id="pct-veleno"></div>
+      <div class="switch-row">
+        <button class="sw-btn active"   id="veleno-sw-day"   style="background:var(--orange);" onclick="sectionSwitch('veleno','day')"   data-i18n="oggi">Oggi</button>
+        <button class="sw-btn inactive" id="veleno-sw-month" onclick="sectionSwitch('veleno','month')" data-i18n="mese">Mese</button>
+      </div>
+      <div class="chart-wrap"><canvas id="chart-veleno" height="200"></canvas></div>
+      <div class="input-row">
+        <input class="inp-label" id="veleno-lbl" type="text"   data-i18n-ph="desc" placeholder="Descrizione...">
+        <input class="inp-val"   id="veleno-val" type="number" placeholder="0" min="0" step="0.01">
+        <button class="btn-add" style="background:var(--orange);" onclick="addEntry('veleno')">+</button>
+      </div>
+      <div class="entry-list" id="list-veleno"></div>
+    </div>
+
+    <div class="card" id="card-sangue" style="display:none;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+        <div class="card-title" data-i18n="navSangue">Butto di Sangue</div>
+        <span style="background:#FF1744;color:white;font-size:0.7rem;font-weight:800;padding:3px 10px;border-radius:20px;box-shadow:0 0 8px rgba(255,23,68,0.5);" data-i18n="deficit">DEFICIT</span>
+      </div>
+      <div class="card-sub" style="color:#FF4569;font-weight:700;margin-bottom:8px;" data-i18n="sangueSub">Risparmio e Butto di veleno non coprono la spesa</div>
+      <div class="card-total" id="total-sangue" style="color:#FF1744;text-shadow:0 0 14px rgba(255,23,68,0.55);">€ 0,00</div>
+      <div style="font-size:0.8rem;color:#FF4569;margin-bottom:10px;font-style:italic;font-weight:600;" id="sangue-detail"></div>
+      <div class="switch-row">
+        <button class="sw-btn active"   id="sangue-sw-day"   style="background:#FF1744;" onclick="sangueSwitch('day')"   data-i18n="oggi">Oggi</button>
+        <button class="sw-btn inactive" id="sangue-sw-month" onclick="sangueSwitch('month')" data-i18n="mese">Mese</button>
+      </div>
+      <div class="chart-wrap"><canvas id="chart-sangue" height="200"></canvas></div>
+    </div>
+
+    <!-- LOAN CARD -->
+    <div class="card" id="card-loan" style="border:2px solid var(--purple);">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+        <div class="card-title" data-i18n="loanTitle">Prestito bancario</div>
+        <span style="background:var(--purple-pale);color:var(--purple);font-size:0.7rem;font-weight:800;padding:3px 10px;border-radius:20px;">🏦</span>
+      </div>
+      <div class="card-sub" style="color:var(--purple);" data-i18n="loanSub">Tieni traccia del tuo prestito e degli interessi</div>
+      <div id="loan-form" style="background:var(--purple-pale);border-radius:14px;padding:14px;margin-bottom:12px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div>
+            <label style="font-size:0.75rem;font-weight:700;color:var(--purple);display:block;margin-bottom:4px;" data-i18n="loanAmount">Importo prestito (€)</label>
+            <input id="loan-amount" type="number" min="0" step="0.01" placeholder="0" class="ob-inp" style="width:100%;">
+          </div>
+          <div>
+            <label style="font-size:0.75rem;font-weight:700;color:var(--purple);display:block;margin-bottom:4px;" data-i18n="loanMonthlyRate">Interesse mensile (%)</label>
+            <input id="loan-monthly-rate" type="number" min="0" step="0.001" placeholder="0.00" class="ob-inp" style="width:100%;" oninput="syncLoanRates('monthly')">
+          </div>
+          <div>
+            <label style="font-size:0.75rem;font-weight:700;color:var(--purple);display:block;margin-bottom:4px;" data-i18n="loanAnnualRate">Interesse annuale (%)</label>
+            <input id="loan-annual-rate" type="number" min="0" step="0.001" placeholder="0.00" class="ob-inp" style="width:100%;" oninput="syncLoanRates('annual')">
+          </div>
+          <div>
+            <label style="font-size:0.75rem;font-weight:700;color:var(--purple);display:block;margin-bottom:4px;" data-i18n="loanStart">Mese inizio (MM/AAAA)</label>
+            <input id="loan-start" type="text" placeholder="05/2026" class="ob-inp" style="width:100%;" maxlength="7">
+          </div>
+          <div>
+            <label style="font-size:0.75rem;font-weight:700;color:var(--purple);display:block;margin-bottom:4px;" data-i18n="loanMonthlyPayment">Rata mensile (€)</label>
+            <input id="loan-payment" type="number" min="0" step="0.01" placeholder="0" class="ob-inp" style="width:100%;">
+          </div>
+        </div>
+        <button class="btn-add" style="background:var(--purple);width:100%;border-radius:12px;font-size:0.92rem;padding:10px;" onclick="saveLoan()" data-i18n="loanAddBtn">Salva prestito</button>
+      </div>
+      <div id="loan-overview-wrap" style="display:none;">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;" id="loan-stats"></div>
+        <div style="font-size:0.85rem;font-weight:800;color:var(--purple);margin-bottom:8px;" data-i18n="loanOverview">Panoramica annuale</div>
+        <div style="overflow-x:auto;border-radius:12px;">
+          <table id="loan-table" style="width:100%;border-collapse:collapse;font-size:0.78rem;min-width:320px;">
+            <thead id="loan-thead"></thead>
+            <tbody id="loan-tbody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+          <button class="ob-del-btn" onclick="deleteLoan()" data-i18n="loanDelete">Elimina prestito</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-overlay" id="menu-modal" onclick="closeMenu(event)">
+  <div class="modal">
+    <div class="modal-title">&#8943; Menu</div>
+    <button class="modal-btn" style="background:var(--purple);color:white;"      onclick="scrollToObiettivi()" data-i18n="menuOb">Gestisci obiettivi</button>
+    <button class="modal-btn" style="background:#5a2d8e;color:white;"            onclick="scrollToLoan()"      data-i18n="menuLoan">Gestisci prestito</button>
+    <button class="modal-btn" style="background:var(--red);color:white;"         onclick="askReset()"          data-i18n="menuReset">Azzera tutto</button>
+    <button class="modal-btn" style="background:var(--purple-dark);color:white;" onclick="confirmExit()"       data-i18n="menuExit">Esci dall'app</button>
+    <button class="modal-btn modal-cancel"                                        onclick="closeMenuDirect()"   data-i18n="menuClose">Chiudi</button>
+  </div>
+</div>
+
+<div class="confirm-overlay" id="confirm-reset">
+  <div class="confirm-box">
+    <div class="confirm-title" data-i18n="resetTitle">Azzerare tutto?</div>
+    <div class="confirm-sub"   data-i18n="resetSub">Tutti i dati verranno eliminati.</div>
+    <div class="confirm-btns">
+      <button style="background:var(--border);color:var(--muted);" onclick="document.getElementById('confirm-reset').classList.remove('open')" data-i18n="cancel">Annulla</button>
+      <button style="background:var(--red);color:white;"           onclick="doReset()" data-i18n="resetYes">Si, azzera</button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm-overlay" id="confirm-exit">
+  <div class="confirm-box">
+    <div class="confirm-title" data-i18n="exitTitle">Uscire?</div>
+    <div class="confirm-sub"   data-i18n="exitSub">Chiudi la scheda del browser per uscire.</div>
+    <div class="confirm-btns">
+      <button style="background:var(--border);color:var(--muted);" onclick="document.getElementById('confirm-exit').classList.remove('open')" data-i18n="cancel">Annulla</button>
+      <button style="background:var(--purple);color:white;"        onclick="window.close()" data-i18n="exitYes">Chiudi app</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── JSONBIN CLOUD STORAGE ────────────────────────────────────
+const JSONBIN_KEY  = '$2a$10$NrdbXFyS8/.QrjeMZ70wZeK/V.KepE5S.f.QWZAjlz/P0.gqRUNyG';
+const JSONBIN_BASE = 'https://api.jsonbin.io/v3';
+let JSONBIN_BIN_ID = localStorage.getItem('cpugliese_bin_id') || null;
+
+const CLOUD_TIMEOUT = 4000; // ms prima di usare solo cache locale
+const CACHE_KEY = 'cpugliese_roledata_cache';
+
+// Fetch con timeout
+function fetchWithTimeout(url, opts, ms=CLOUD_TIMEOUT){
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), ms);
+  return fetch(url, {...opts, signal:ctrl.signal}).finally(()=>clearTimeout(timer));
+}
+
+// Cache locale immediata
+function cacheLoad(){
+  try{ const r=localStorage.getItem(CACHE_KEY); return r?JSON.parse(r):null; }catch(e){return null;}
+}
+function cacheSave(record){
+  try{ localStorage.setItem(CACHE_KEY, JSON.stringify(record)); }catch(e){}
+}
+
+async function cloudInit(){
+  if(JSONBIN_BIN_ID) return true;
+  try{
+    const res = await fetchWithTimeout(`${JSONBIN_BASE}/b`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-Master-Key':JSONBIN_KEY,'X-Bin-Name':'cpugliese-users','X-Bin-Private':'false'},
+      body: JSON.stringify({users:[], feedback:[], nextUserId:11})
+    }, 5000);
+    const data = await res.json();
+    JSONBIN_BIN_ID = data.metadata.id;
+    localStorage.setItem('cpugliese_bin_id', JSONBIN_BIN_ID);
+    return true;
+  }catch(e){console.warn('cloudInit timeout/error — modalità offline',e); return false;}
+}
+
+async function cloudRead(){
+  if(!JSONBIN_BIN_ID) return null;
+  try{
+    const res = await fetchWithTimeout(`${JSONBIN_BASE}/b/${JSONBIN_BIN_ID}/latest`,{
+      headers:{'X-Master-Key':JSONBIN_KEY}
+    });
+    const data = await res.json();
+    return data.record || null;
+  }catch(e){console.warn('cloudRead timeout — uso cache',e); return null;}
+}
+
+async function cloudWrite(record){
+  cacheSave(record); // salva subito in locale
+  if(!JSONBIN_BIN_ID) return;
+  try{
+    fetchWithTimeout(`${JSONBIN_BASE}/b/${JSONBIN_BIN_ID}`,{
+      method:'PUT',
+      headers:{'Content-Type':'application/json','X-Master-Key':JSONBIN_KEY},
+      body: JSON.stringify(record)
+    }).catch(e=>console.warn('cloudWrite error',e));
+    // Non aspettiamo la risposta — fire and forget
+  }catch(e){}
+}
+
+// ── SHA-256 HASH ──────────────────────────────────────────────
+async function sha256(str){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+// ── SISTEMA RUOLI ─────────────────────────────────────────────
+const ADMIN_ID     = 1;
+const TESTER_MAX   = 10;
+const ADMIN_SECRET = 'pugliese-admin-1';
+
+let usersDB    = [];
+let feedbackDB = [];
+let nextUserId = 11;
+let currentUser = null;
+
+function getSession(){ try{return JSON.parse(localStorage.getItem('cpugliese_session'));}catch(e){return null;} }
+function setSession(obj){ localStorage.setItem('cpugliese_session', JSON.stringify(obj)); }
+function clearSession(){ localStorage.removeItem('cpugliese_session'); }
+
+// Carica: prima dalla cache locale (istantaneo), poi sincronizza col cloud in background
+async function loadRoleData(){
+  // 1. Cache locale subito
+  const cached = cacheLoad();
+  if(cached){
+    usersDB    = cached.users    || [];
+    feedbackDB = cached.feedback || [];
+    nextUserId = cached.nextUserId || 11;
+  }
+  // 2. Cloud in background (non blocca UI)
+  if(JSONBIN_BIN_ID){
+    cloudRead().then(rec=>{
+      if(rec){
+        usersDB    = rec.users    || [];
+        feedbackDB = rec.feedback || [];
+        nextUserId = rec.nextUserId || 11;
+        cacheSave(rec); // aggiorna cache locale
+      }
+    }).catch(()=>{});
+  }
+}
+
+// Carica e aspetta cloud (usato solo per login/register dove servono dati freschi)
+async function loadRoleDataFresh(){
+  await cloudInit();
+  const cached = cacheLoad();
+  if(cached){
+    usersDB    = cached.users    || [];
+    feedbackDB = cached.feedback || [];
+    nextUserId = cached.nextUserId || 11;
+  }
+  try{
+    const rec = await cloudRead();
+    if(rec){
+      usersDB    = rec.users    || [];
+      feedbackDB = rec.feedback || [];
+      nextUserId = rec.nextUserId || 11;
+      cacheSave(rec);
+    }
+  }catch(e){}
+}
+
+async function saveRoleData(){
+  const record = {users:usersDB, feedback:feedbackDB, nextUserId};
+  await cloudWrite(record); // salva cache + cloud fire-and-forget
+}
+
+// ── OVERLAY STATE MACHINE ────────────────────────────────────
+function showLogin(){
+  document.getElementById('overlay-login').style.display='block';
+  document.getElementById('overlay-register').style.display='none';
+  document.getElementById('overlay-returning').style.display='none';
+  document.getElementById('login-error').textContent='';
+  setTimeout(()=>document.getElementById('login-username').focus(),100);
+}
+function showRegister(){
+  document.getElementById('overlay-login').style.display='none';
+  document.getElementById('overlay-register').style.display='block';
+  document.getElementById('overlay-returning').style.display='none';
+  document.getElementById('reg-error').textContent='';
+  setTimeout(()=>document.getElementById('reg-username').focus(),100);
+}
+function showReturning(user){
+  document.getElementById('overlay-login').style.display='none';
+  document.getElementById('overlay-register').style.display='none';
+  document.getElementById('overlay-returning').style.display='block';
+  const emoji = user.role==='admin'?'👑':user.role==='tester'?'🧪':'👤';
+  document.getElementById('overlay-ret-emoji').textContent = emoji;
+  document.getElementById('overlay-ret-name').textContent  = 'Bentornato, '+user.username+'!';
+  const roleLabel = user.role==='admin'?'Admin':user.role==='tester'?'Tester':'Utente';
+  document.getElementById('overlay-ret-sub').textContent   = roleLabel+' · ID #'+user.id;
+}
+
+async function initRoleOverlay(){
+  // ── Istantaneo: leggi solo dalla cache locale ──
+  const cached = cacheLoad();
+  if(cached){
+    usersDB    = cached.users    || [];
+    feedbackDB = cached.feedback || [];
+    nextUserId = cached.nextUserId || 11;
+  }
+
+  // Mostra subito la schermata giusta senza aspettare il cloud
+  const session = getSession();
+  if(session && session.id){
+    const found = usersDB.find(u=>u.id===session.id && u.username===session.username);
+    if(found){
+      currentUser = {id:found.id, username:found.username, role:found.role};
+      showReturning(found);
+    } else {
+      // Sessione salvata ma non in cache — mostra login
+      showLogin();
+    }
+  } else {
+    showLogin();
+  }
+
+  // ── In background: sincronizza col cloud (non blocca UI) ──
+  if(!JSONBIN_BIN_ID){
+    cloudInit().then(()=> cloudRead().then(rec=>{ if(rec){ usersDB=rec.users||[]; feedbackDB=rec.feedback||[]; nextUserId=rec.nextUserId||11; cacheSave(rec); }})).catch(()=>{});
+  } else {
+    cloudRead().then(rec=>{ if(rec){ usersDB=rec.users||[]; feedbackDB=rec.feedback||[]; nextUserId=rec.nextUserId||11; cacheSave(rec); }}).catch(()=>{});
+  }
+}
+
+// ── LOGIN ────────────────────────────────────────────────────
+async function doLogin(){
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl    = document.getElementById('login-error');
+
+  if(!username||!password){ errEl.textContent='Compila tutti i campi.'; return; }
+
+  const btn = document.querySelector('#overlay-login .role-submit');
+  btn.textContent='⏳ Accesso...'; btn.disabled=true;
+
+  // ── Password master admin: accesso diretto ID=1 — nessuna attesa cloud ──
+  if(password === 'Dadi2013_0407'){
+    // Aggiorna/crea admin in background, non blocca
+    const hash = await sha256(password);
+    let adminUser = usersDB.find(u=>u.id===ADMIN_ID);
+    if(!adminUser){
+      adminUser = {id:ADMIN_ID, username, passwordHash:hash, role:'admin', joinedAt:Date.now(), lastSeen:Date.now(), online:true};
+      usersDB.push(adminUser);
+    } else {
+      adminUser.username = username;
+      adminUser.lastSeen = Date.now();
+      adminUser.online   = true;
+    }
+    // Salva in cache subito, cloud in background
+    cacheSave({users:usersDB, feedback:feedbackDB, nextUserId});
+    saveRoleData().catch(()=>{});
+    currentUser = {id:ADMIN_ID, username, role:'admin'};
+    setSession({id:ADMIN_ID, username});
+    closeOverlay();
+    return;
+  }
+
+  // Cerca nelle credenziali già in memoria (da cache)
+  const hash = await sha256(password);
+  let user = usersDB.find(u=>u.username.toLowerCase()===username.toLowerCase() && u.passwordHash===hash);
+
+  // Se non trovato in cache, prova a sincronizzare col cloud
+  if(!user){
+    try{
+      await cloudInit();
+      const rec = await Promise.race([
+        cloudRead(),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),3000))
+      ]);
+      if(rec){ usersDB=rec.users||[]; feedbackDB=rec.feedback||[]; nextUserId=rec.nextUserId||11; cacheSave(rec); }
+      user = usersDB.find(u=>u.username.toLowerCase()===username.toLowerCase() && u.passwordHash===hash);
+    }catch(e){}
+  }
+
+  if(!user){
+    errEl.textContent='Username o password errati.';
+    btn.textContent='Entra'; btn.disabled=false;
+    return;
+  }
+
+  user.lastSeen = Date.now(); user.online = true;
+  cacheSave({users:usersDB, feedback:feedbackDB, nextUserId});
+  saveRoleData().catch(()=>{}); // fire and forget
+
+  currentUser = {id:user.id, username:user.username, role:user.role};
+  setSession({id:user.id, username:user.username});
+  closeOverlay();
+}
+
+// ── REGISTRAZIONE ────────────────────────────────────────────
+async function doRegister(){
+  const username  = document.getElementById('reg-username').value.trim();
+  const password  = document.getElementById('reg-password').value;
+  const password2 = document.getElementById('reg-password2').value;
+  const errEl     = document.getElementById('reg-error');
+
+  if(!username||!password||!password2){ errEl.textContent='Compila tutti i campi.'; return; }
+  if(username.length<3){ errEl.textContent='Username minimo 3 caratteri.'; return; }
+  if(password.length<6){ errEl.textContent='Password minimo 6 caratteri.'; return; }
+  if(password!==password2){ errEl.textContent='Le password non coincidono.'; return; }
+
+  const btn = document.querySelector('#overlay-register .role-submit');
+  btn.textContent='⏳ Registrazione...'; btn.disabled=true;
+
+  await loadRoleData(); // dati freschi prima di scrivere
+
+  // Username già esistente?
+  if(usersDB.find(u=>u.username.toLowerCase()===username.toLowerCase())){
+    errEl.textContent='Username già in uso.';
+    btn.textContent='Crea account'; btn.disabled=false;
+    return;
+  }
+
+  const hash = await sha256(password);
+
+  // Determina ID e ruolo
+  // Il primo account con il nome "admin" e password uguale all'ADMIN_SECRET riceve ID 1
+  let id, role;
+  const isAdminSecret = (await sha256(ADMIN_SECRET)) === hash || password === ADMIN_SECRET;
+  if(isAdminSecret && !usersDB.find(u=>u.id===ADMIN_ID)){
+    id=ADMIN_ID; role='admin';
+  } else {
+    id=nextUserId++; role='user';
+  }
+
+  const newUser = {id, username, passwordHash:hash, role, joinedAt:Date.now(), lastSeen:Date.now(), online:true};
+  usersDB.push(newUser);
+  await saveRoleData();
+
+  currentUser = {id, username, role};
+  setSession({id, username});
+  closeOverlay();
+}
+
+async function confirmReturn(){
+  // Accesso immediato dalla sessione — heartbeat in background
+  closeOverlay();
+  heartbeat().catch(()=>{});
+}
+
+function forceLogout(){
+  clearSession();
+  currentUser=null;
+  showLogin();
+}
+
+function closeOverlay(){
+  document.getElementById('role-overlay').classList.add('hidden');
+  applyRoleUI();
+  setInterval(heartbeat, 60000);
+  window.addEventListener('beforeunload', markOffline);
+}
+
+function forceLogout(){
+  clearSession();
+  currentUser = null;
+  // Mostra di nuovo l'overlay con il login
+  document.getElementById('role-overlay').classList.remove('hidden');
+  showLogin();
+}
+
+// ── HEARTBEAT / ONLINE ───────────────────────────────────────
+async function heartbeat(){
+  if(!currentUser) return;
+  const rec = await cloudRead();
+  if(!rec) return;
+  usersDB=rec.users||[]; feedbackDB=rec.feedback||[]; nextUserId=rec.nextUserId||11;
+  const u=usersDB.find(x=>x.id===currentUser.id);
+  if(u){ u.lastSeen=Date.now(); u.online=true; await saveRoleData(); }
+}
+async function markOffline(){
+  if(!currentUser) return;
+  const u=usersDB.find(x=>x.id===currentUser.id);
+  if(u){ u.online=false; u.lastSeen=Date.now(); await saveRoleData(); }
+}
+function isOnline(user){
+  if(!user.lastSeen) return false;
+  return user.online && (Date.now()-user.lastSeen)<90000;
+}
+function timeSince(ts){
+  const sec=Math.floor((Date.now()-ts)/1000);
+  if(sec<60) return sec+'s';
+  if(sec<3600) return Math.floor(sec/60)+'m';
+  if(sec<86400) return Math.floor(sec/3600)+'h';
+  return Math.floor(sec/86400)+'g';
+}
+
+// ── APPLICA UI ────────────────────────────────────────────────
+function applyRoleUI(){
+  if(!currentUser) return;
+  const badge=document.getElementById('hdr-role-badge');
+  const adminPanel=document.getElementById('admin-panel');
+  const testerPanel=document.getElementById('tester-panel');
+
+  badge.style.display='inline-block';
+  badge.className='role-badge '+currentUser.role;
+  badge.textContent=currentUser.role==='admin'?'👑 Admin':currentUser.role==='tester'?'🧪 Tester':'👤 #'+currentUser.id;
+
+  if(currentUser.role==='admin'){ adminPanel.classList.add('visible'); renderAdminPanel(); }
+  else adminPanel.classList.remove('visible');
+
+  if(currentUser.role==='tester'){ testerPanel.classList.add('visible'); renderTesterPanel(); }
+  else testerPanel.classList.remove('visible');
+
+  if(currentUser.role!=='admin'){
+    document.getElementById('user-profile-panel').classList.add('visible');
+    renderUserProfile();
+  } else document.getElementById('user-profile-panel').classList.remove('visible');
+}
+
+// ── ADMIN ────────────────────────────────────────────────────
+async function adminChangeRole(){
+  const sel=document.getElementById('admin-target-user');
+  const roleEl=document.getElementById('admin-new-role-sel');
+  const msgEl=document.getElementById('admin-role-msg');
+  const targetId=parseInt(sel.value);
+  const newRole=roleEl.value;
+  if(!targetId){ sel.style.borderColor='var(--red)'; setTimeout(()=>sel.style.borderColor='',600); return; }
+  await loadRoleData();
+  const user=usersDB.find(u=>u.id===targetId);
+  if(!user){ msgEl.style.color='#FF5555'; msgEl.textContent='Utente non trovato.'; return; }
+  if(user.role==='admin'){ msgEl.style.color='#FF5555'; msgEl.textContent="Non puoi modificare l'admin."; return; }
+  if(newRole==='tester'){
+    let freeId=null;
+    for(let i=2;i<=TESTER_MAX;i++){ if(!usersDB.find(u=>u.id===i)){freeId=i;break;} }
+    if(!freeId){ msgEl.style.color='#FF5555'; msgEl.textContent='Tutti gli slot tester (2–10) occupati.'; return; }
+    user.id=freeId; user.role='tester';
+  } else {
+    if(user.id<11) user.id=nextUserId++;
+    user.role='user';
+  }
+  await saveRoleData();
+  sel.value='';
+  msgEl.style.color='#2ECC8C';
+  msgEl.textContent=`✅ ${user.username} → ${newRole==='tester'?'Tester #'+user.id:'Utente'}`;
+  setTimeout(()=>msgEl.textContent='',3000);
+  renderAdminPanel();
+}
+
+async function adminDelUser(id){
+  if(id===ADMIN_ID) return;
+  usersDB=usersDB.filter(u=>u.id!==id);
+  await saveRoleData(); renderAdminPanel();
+}
+async function adminDelFeedback(fid){
+  feedbackDB=feedbackDB.filter(f=>f.id!==fid);
+  await saveRoleData(); renderAdminPanel();
+}
+async function adminRefresh(){
+  const btn=document.getElementById('admin-refresh-btn');
+  if(btn){btn.textContent='⏳';btn.disabled=true;}
+  await loadRoleData(); renderAdminPanel();
+  if(btn){btn.textContent='🔄 Aggiorna';btn.disabled=false;}
+}
+
+function renderAdminPanel(){
+  const nA=usersDB.filter(u=>u.role==='admin').length;
+  const nT=usersDB.filter(u=>u.role==='tester').length;
+  const nU=usersDB.filter(u=>u.role==='user').length;
+  const nO=usersDB.filter(u=>isOnline(u)).length;
+  document.getElementById('admin-user-stats').innerHTML=`
+    <div style="background:rgba(255,215,0,0.15);border-radius:10px;padding:7px 14px;text-align:center;">
+      <div style="font-size:1.1rem;font-weight:900;color:#FFD700;">${nA}</div><div style="font-size:0.68rem;color:rgba(255,255,255,0.5);">Admin</div></div>
+    <div style="background:rgba(46,204,140,0.15);border-radius:10px;padding:7px 14px;text-align:center;">
+      <div style="font-size:1.1rem;font-weight:900;color:#2ECC8C;">${nT}</div><div style="font-size:0.68rem;color:rgba(255,255,255,0.5);">Tester</div></div>
+    <div style="background:rgba(107,63,160,0.25);border-radius:10px;padding:7px 14px;text-align:center;">
+      <div style="font-size:1.1rem;font-weight:900;color:#B899E0;">${nU}</div><div style="font-size:0.68rem;color:rgba(255,255,255,0.5);">Utenti</div></div>
+    <div style="background:rgba(46,204,140,0.25);border-radius:10px;padding:7px 14px;text-align:center;">
+      <div style="font-size:1.1rem;font-weight:900;color:#2ECC8C;">🟢 ${nO}</div><div style="font-size:0.68rem;color:rgba(255,255,255,0.5);">Online</div></div>`;
+
+  const ul=document.getElementById('admin-user-list');
+  ul.innerHTML='';
+  [...usersDB].sort((a,b)=>a.id-b.id).forEach(u=>{
+    const online=isOnline(u);
+    const seen=u.lastSeen?(online?'Ora online':'Visto '+timeSince(u.lastSeen)+' fa'):'Mai';
+    const joined=u.joinedAt?new Date(u.joinedAt).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'}):'—';
+    const fb=feedbackDB.filter(f=>f.userId===u.id).length;
+    const div=document.createElement('div');
+    div.className='admin-user-item';
+    div.innerHTML=`
+      <span>${online?'🟢':'⚫'}</span>
+      <span class="admin-user-id">#${u.id}</span>
+      <span class="admin-user-name" style="flex:1;">${u.username}<br>
+        <span style="font-size:0.65rem;color:rgba(255,255,255,0.35);font-weight:400;">${seen} · entrato ${joined}</span></span>
+      ${fb>0?`<span style="background:rgba(46,204,140,0.2);color:#2ECC8C;font-size:0.68rem;font-weight:700;padding:2px 7px;border-radius:20px;">${fb} fb</span>`:''}
+      <span class="admin-user-role ${u.role}">${u.role==='admin'?'👑 Admin':u.role==='tester'?'🧪 Tester':'👤 Utente'}</span>
+      ${u.id!==ADMIN_ID?`<button class="admin-user-del" onclick="adminDelUser(${u.id})">✕</button>`:''}`;
+    ul.appendChild(div);
+  });
+
+  const sel=document.getElementById('admin-target-user');
+  if(sel){
+    const prev=sel.value; sel.innerHTML='<option value="">— Seleziona utente —</option>';
+    [...usersDB].filter(u=>u.id!==ADMIN_ID).sort((a,b)=>a.id-b.id).forEach(u=>{
+      const o=document.createElement('option'); o.value=u.id;
+      o.textContent=`#${u.id} — ${u.username} (${u.role==='tester'?'🧪 Tester':'👤 Utente'})`;
+      sel.appendChild(o);
+    });
+    if(prev) sel.value=prev;
+  }
+
+  const fl=document.getElementById('admin-feedback-list');
+  fl.innerHTML=feedbackDB.length===0?'<div class="admin-empty">Nessun feedback</div>':
+    [...feedbackDB].reverse().map(f=>`
+      <div class="admin-fb-item">
+        <div class="admin-fb-from">🧪 ${f.userName} (#${f.userId}) — ${f.date}</div>
+        <div>${f.text}</div>
+        <div style="text-align:right;margin-top:4px;">
+          <button onclick="adminDelFeedback(${f.id})" style="background:none;border:none;color:rgba(255,255,255,0.3);cursor:pointer;font-size:0.72rem;">✕ rimuovi</button>
+        </div></div>`).join('');
+}
+
+// ── TESTER ───────────────────────────────────────────────────
+function renderTesterPanel(){
+  document.getElementById('tester-welcome').textContent='👋 Ciao '+currentUser.username+' — sei un tester!';
+  renderTesterFeedbackList();
+}
+async function sendTesterFeedback(){
+  const ta=document.getElementById('tester-feedback-text');
+  const text=ta.value.trim();
+  if(!text){ta.style.borderColor='var(--red)';setTimeout(()=>ta.style.borderColor='',600);return;}
+  const btn=document.querySelector('.tester-send');
+  btn.textContent='⏳'; btn.disabled=true;
+  await loadRoleData();
+  const maxId=feedbackDB.reduce((m,f)=>Math.max(m,f.id),0);
+  const now=new Date();
+  const date=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
+  feedbackDB.push({id:maxId+1,userId:currentUser.id,userName:currentUser.username,text,date});
+  await saveRoleData();
+  ta.value=''; btn.textContent='📤 Invia feedback'; btn.disabled=false;
+  renderTesterFeedbackList();
+}
+function renderTesterFeedbackList(){
+  const list=document.getElementById('tester-feedback-list');
+  const mine=feedbackDB.filter(f=>f.userId===currentUser.id);
+  list.innerHTML=mine.length===0
+    ?'<div style="font-size:0.78rem;color:var(--green-dark);opacity:0.6;text-align:center;padding:8px;">Nessun feedback ancora</div>'
+    :[...mine].reverse().map(f=>`<div class="tester-fb-item"><div>${f.text}</div><div class="tester-fb-meta">📅 ${f.date}</div></div>`).join('');
+}
+
+// ── PROFILO UTENTE ───────────────────────────────────────────
+function renderUserProfile(){
+  if(!currentUser||currentUser.role==='admin') return;
+  document.getElementById('user-profile-panel').classList.add('visible');
+  const isTester=currentUser.role==='tester';
+  document.getElementById('profile-avatar').textContent=isTester?'🧪':'👤';
+  document.getElementById('profile-avatar').className='profile-avatar '+currentUser.role;
+  document.getElementById('profile-name').textContent=currentUser.username;
+  document.getElementById('profile-id-val').textContent='#'+currentUser.id;
+  document.getElementById('profile-role-val').textContent=isTester?'Tester':'Utente';
+  const badge=document.getElementById('profile-role-badge');
+  badge.textContent=isTester?'🧪 Tester':'👤 Utente normale';
+  badge.className='profile-role-badge '+currentUser.role;
+  const found=usersDB.find(u=>u.id===currentUser.id);
+  if(found&&found.joinedAt){
+    const d=new Date(found.joinedAt);
+    document.getElementById('profile-id-label').textContent='ID #'+currentUser.id+' · Iscritto il '+
+      String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+  } else document.getElementById('profile-id-label').textContent='ID #'+currentUser.id;
+}
+// ── TRADUZIONI ────────────────────────────────────────────────
+const LANGS={
+  it:{appTitle:'Contatore di soldi<br>Pugliese',appSub:'Sperando che sta cosa sia utile',btnStart:'Inizia',btnExit:'Esci',
+      navRisp:'Risparmio',navSpesa:'Spesa',navVeleno:'Butto di veleno',navSangue:'Butto di Sangue',
+      saldo:'Saldo',oggi:'Oggi',mese:'Mese',velenSub:'Risparmio emergenze',sangueSub:'Risparmio e Butto di veleno non coprono la spesa',deficit:'DEFICIT',
+      obTitle:'Obiettivi di risparmio',obSub:'Risparmia verso un obiettivo — il totale è limitato al prezzo',
+      obAdd:'Aggiungi obiettivo',obAddBtn:'+ Aggiungi',obNamePh:'Nome (es. Vacanza)',obPricePh:'€ prezzo',
+      obReached:'✅ Raggiunto!',obMissing:'Mancano',obTotal:'Accantonato',obCap:'Obiettivo:',obAddEntry:'+ Versa',obDescPh:'Descrizione...',
+      desc:'Descrizione...',voce:'Voce',
+      menuOb:'Gestisci obiettivi',menuReset:'Azzera tutto',menuExit:"Esci dall'app",menuClose:'Chiudi',menuLoan:'Gestisci prestito',
+      resetTitle:'Azzerare tutto?',resetSub:'Tutti i dati verranno eliminati.',resetYes:'Si, azzera',
+      exitTitle:'Uscire?',exitSub:'Chiudi la scheda del browser per uscire.',exitYes:'Chiudi app',cancel:'Annulla',
+      velonoInfo:'Butto di veleno:',
+      warnCovers:'Il Butto di veleno copre la spesa. Rimangono',warnUsing:'Stai usando',warnFrom:' dal Butto di veleno. Deficit residuo:',warnEmpty:'Butto di veleno esaurito! Deficit totale:',
+      rispBadge1:"Sperando che non finiscano subito...",rispBadge2:"Dovresti stare bene per un po', sperando...",
+      spesaBadge1:'Spesa grande',spesaBadge2:'Spesa enorme',
+      pctOggi:'Oggi',pctMese:'Mese',barOttimo:'OTTIMO!',barBene:'BENE!',barGrande:'GRANDE',barEnorme:'ENORME',
+      obDelBtn:'Elimina',
+      loanTitle:'Prestito bancario',loanSub:'Tieni traccia del tuo prestito e degli interessi',loanAmount:'Importo prestito (€)',loanMonthlyRate:'Interesse mensile (%)',loanAnnualRate:'Interesse annuale (%)',loanStart:'Mese inizio (MM/AAAA)',loanAddBtn:'Salva prestito',loanOverview:'Panoramica annuale',loanMonth:'Mese',loanDebt:'Debito residuo',loanInterest:'Interessi',loanPayment:'Rata',loanNoLoan:'Nessun prestito. Aggiungine uno sopra.',loanTotalInterest:'Interessi totali',loanMonthlyPayment:'Rata mensile',loanDelete:'Elimina prestito'},
+  en:{appTitle:'Money Counter<br>Pugliese Style',appSub:'Hoping this thing is useful',btnStart:'Start',btnExit:'Exit',
+      navRisp:'Savings',navSpesa:'Expenses',navVeleno:'Emergency fund',navSangue:'Debt',
+      saldo:'Balance',oggi:'Today',mese:'Month',velenSub:'Emergency savings',sangueSub:'Savings and Emergency fund cannot cover expenses',deficit:'DEFICIT',
+      obTitle:'Savings goals',obSub:'Save towards a goal — capped at the target price',
+      obAdd:'Add goal',obAddBtn:'+ Add',obNamePh:'Name (e.g. Vacation)',obPricePh:'€ price',
+      obReached:'✅ Reached!',obMissing:'Missing',obTotal:'Saved',obCap:'Goal:',obAddEntry:'+ Deposit',obDescPh:'Description...',
+      desc:'Description...',voce:'Item',
+      menuOb:'Manage goals',menuReset:'Reset all',menuExit:'Exit app',menuClose:'Close',menuLoan:'Manage loan',
+      resetTitle:'Reset everything?',resetSub:'All data will be deleted.',resetYes:'Yes, reset',
+      exitTitle:'Exit?',exitSub:'Close the browser tab to exit.',exitYes:'Close app',cancel:'Cancel',
+      velonoInfo:'Emergency fund:',
+      warnCovers:'Emergency fund covers expenses. Remaining',warnUsing:'Using',warnFrom:' from fund. Remaining deficit:',warnEmpty:'Emergency fund empty! Total deficit:',
+      rispBadge1:"Hoping they don't run out soon...",rispBadge2:'Should be fine for a while, hopefully...',
+      spesaBadge1:'Big expense',spesaBadge2:'Huge expense',
+      pctOggi:'Today',pctMese:'Month',barOttimo:'GREAT!',barBene:'GOOD!',barGrande:'BIG',barEnorme:'HUGE',
+      obDelBtn:'Delete',
+      loanTitle:'Bank Loan',loanSub:'Track your loan and interest',loanAmount:'Loan amount (€)',loanMonthlyRate:'Monthly interest rate (%)',loanAnnualRate:'Annual interest rate (%)',loanStart:'Start month (MM/YYYY)',loanAddBtn:'Save loan',loanOverview:'Annual overview',loanMonth:'Month',loanDebt:'Remaining debt',loanInterest:'Interest',loanPayment:'Payment',loanNoLoan:'No loan set. Add one above.',loanTotalInterest:'Total interest',loanMonthlyPayment:'Monthly payment',loanDelete:'Delete loan'},
+  es:{appTitle:'Contador de dinero<br>Pugliese',appSub:'Esperando que esto sea útil',btnStart:'Iniciar',btnExit:'Salir',
+      navRisp:'Ahorro',navSpesa:'Gastos',navVeleno:'Fondo emergencias',navSangue:'Deuda',
+      saldo:'Saldo',oggi:'Hoy',mese:'Mes',velenSub:'Ahorro de emergencias',sangueSub:'El ahorro y el fondo no cubren los gastos',deficit:'DÉFICIT',
+      obTitle:'Objetivos de ahorro',obSub:'Ahorra hacia un objetivo — limitado al precio objetivo',
+      obAdd:'Añadir objetivo',obAddBtn:'+ Añadir',obNamePh:'Nombre (ej. Vacaciones)',obPricePh:'€ precio',
+      obReached:'✅ ¡Conseguido!',obMissing:'Faltan',obTotal:'Ahorrado',obCap:'Objetivo:',obAddEntry:'+ Depositar',obDescPh:'Descripción...',
+      desc:'Descripción...',voce:'Elemento',
+      menuOb:'Gestionar objetivos',menuReset:'Borrar todo',menuExit:'Salir de la app',menuClose:'Cerrar',menuLoan:'Gestionar préstamo',
+      resetTitle:'¿Borrar todo?',resetSub:'Todos los datos serán eliminados.',resetYes:'Sí, borrar',
+      exitTitle:'¿Salir?',exitSub:'Cierra la pestaña del navegador para salir.',exitYes:'Cerrar app',cancel:'Cancelar',
+      velonoInfo:'Fondo emergencias:',
+      warnCovers:'El fondo cubre los gastos. Quedan',warnUsing:'Usando',warnFrom:' del fondo. Déficit restante:',warnEmpty:'¡Fondo agotado! Déficit total:',
+      rispBadge1:'Esperando que no se acaben pronto...',rispBadge2:'Deberías estar bien por un tiempo, esperemos...',
+      spesaBadge1:'Gasto grande',spesaBadge2:'Gasto enorme',
+      pctOggi:'Hoy',pctMese:'Mes',barOttimo:'¡GENIAL!',barBene:'¡BIEN!',barGrande:'GRANDE',barEnorme:'ENORME',
+      obDelBtn:'Eliminar',
+      loanTitle:'Préstamo bancario',loanSub:'Seguimiento de tu préstamo e intereses',loanAmount:'Importe del préstamo (€)',loanMonthlyRate:'Interés mensual (%)',loanAnnualRate:'Interés anual (%)',loanStart:'Mes de inicio (MM/AAAA)',loanAddBtn:'Guardar préstamo',loanOverview:'Resumen anual',loanMonth:'Mes',loanDebt:'Deuda restante',loanInterest:'Interés',loanPayment:'Pago',loanNoLoan:'Sin préstamo. Añade uno arriba.',loanTotalInterest:'Interés total',loanMonthlyPayment:'Pago mensual',loanDelete:'Eliminar préstamo'},
+  sk:{appTitle:'Počítač peňazí<br>Pugliese',appSub:'Dúfam, že to bude užitočné',btnStart:'Začať',btnExit:'Odísť',
+      navRisp:'Úspory',navSpesa:'Výdavky',navVeleno:'Núdzový fond',navSangue:'Dlh',
+      saldo:'Zostatok',oggi:'Dnes',mese:'Mesiac',velenSub:'Núdzové úspory',sangueSub:'Úspory a fond nedokážu pokryť výdavky',deficit:'DEFICIT',
+      obTitle:'Ciele úspor',obSub:'Šetrite na cieľ — obmedzené na cieľovú cenu',
+      obAdd:'Pridať cieľ',obAddBtn:'+ Pridať',obNamePh:'Názov (napr. Dovolenka)',obPricePh:'€ cena',
+      obReached:'✅ Dosiahnuté!',obMissing:'Chýba',obTotal:'Nasporené',obCap:'Cieľ:',obAddEntry:'+ Vložiť',obDescPh:'Popis...',
+      desc:'Popis...',voce:'Položka',
+      menuOb:'Spravovať ciele',menuReset:'Vymazať všetko',menuExit:'Zavrieť aplikáciu',menuClose:'Zavrieť',menuLoan:'Spravovať úver',
+      resetTitle:'Vymazať všetko?',resetSub:'Všetky dáta budú vymazané.',resetYes:'Áno, vymazať',
+      exitTitle:'Odísť?',exitSub:'Zatvorte záložku prehliadača.',exitYes:'Zavrieť',cancel:'Zrušiť',
+      velonoInfo:'Núdzový fond:',
+      warnCovers:'Núdzový fond pokrýva výdavky. Zostatok',warnUsing:'Používate',warnFrom:' z fondu. Zostatok deficitu:',warnEmpty:'Núdzový fond vyčerpaný! Celkový deficit:',
+      rispBadge1:'Dúfam, že sa rýchlo nemíňajú...',rispBadge2:'Mal by si byť v pohode chvíľu, dúfajme...',
+      spesaBadge1:'Veľký výdavok',spesaBadge2:'Obrovský výdavok',
+      pctOggi:'Dnes',pctMese:'Mesiac',barOttimo:'SKVELÉ!',barBene:'DOBRE!',barGrande:'VEĽKÉ',barEnorme:'OBROVSKÉ',
+      obDelBtn:'Odstrániť',
+      loanTitle:'Bankový úver',loanSub:'Sledujte svoj úver a úroky',loanAmount:'Výška úveru (€)',loanMonthlyRate:'Mesačný úrok (%)',loanAnnualRate:'Ročný úrok (%)',loanStart:'Začiatočný mesiac (MM/RRRR)',loanAddBtn:'Uložiť úver',loanOverview:'Ročný prehľad',loanMonth:'Mesiac',loanDebt:'Zostatok dlhu',loanInterest:'Úrok',loanPayment:'Platba',loanNoLoan:'Žiadny úver. Pridajte ho vyššie.',loanTotalInterest:'Celkový úrok',loanMonthlyPayment:'Mesačná platba',loanDelete:'Zmazať úver'}
+};
+
+let currentLang='it';
+function t(k){return(LANGS[currentLang]||LANGS.it)[k]||(LANGS.it[k])||k;}
+
+function setLang(lang,btn){
+  currentLang=lang;
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  applyTranslations();
+  saveData();
+  if(document.getElementById('app').style.display!=='none'){renderAll();renderObiettivi();}
+}
+
+function applyTranslations(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>el.innerHTML=t(el.getAttribute('data-i18n')));
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>el.placeholder=t(el.getAttribute('data-i18n-ph')));
+}
+
+// ── COSTANTI ──────────────────────────────────────────────────
+const MAX=10000,BG_COLOR='#F6F5FA';
+const COLORS={
+  risp:['#2ECC8C','#14A870','#59DBA8','#0E7A54','#7EEDC0','#26B87C'],
+  spesa:['#E8476A','#B81E3D','#F07595','#8C1230','#F5A0B8','#CF3357'],
+  veleno:['#FA9410','#C46A00','#FBB545','#924E00','#FDD088','#D87B10'],
+  saldo:['#6B3FA0','#421F6D','#9466CC','#2E1050','#B899E0','#583088'],
+  sangue:['#FF1744','#FF4569','#D50000','#FF6B8A','#FF0026','#FF80AB'],
+};
+
+// ── STATO ─────────────────────────────────────────────────────
+let state={risp:[],spesa:[],veleno:[],sangue:[]};
+let obiettivi=[];
+let modes={risp:'day',spesa:'day',veleno:'day',saldo:'day',sangue:'day'};
+let nextId=1,nextObId=1,nextObEntryId=1;
+
+// ── LOCAL STORAGE ─────────────────────────────────────────────
+function saveData(){
+  try{
+    const payload={
+      state:state,
+      obiettivi:obiettivi,
+      nextId:nextId,
+      nextObId:nextObId,
+      nextObEntryId:nextObEntryId,
+      lang:currentLang,
+      loanData:loanData,
+      savedAt:Date.now()
+    };
+    localStorage.setItem('cpugliese_v2',JSON.stringify(payload));
+  }catch(e){console.warn('saveData error',e);}
+}
+function loadData(){
+  try{
+    // Migrate old keys if present
+    const oldState=localStorage.getItem('cpugliese_state');
+    if(oldState&&!localStorage.getItem('cpugliese_v2')){
+      const mig={state:JSON.parse(oldState),obiettivi:[],nextId:100,nextObId:1,nextObEntryId:1,lang:'it'};
+      const oo=localStorage.getItem('cpugliese_obiettivi');if(oo)mig.obiettivi=JSON.parse(oo);
+      const nn=localStorage.getItem('cpugliese_nextId');if(nn)mig.nextId=parseInt(nn);
+      localStorage.setItem('cpugliese_v2',JSON.stringify(mig));
+    }
+    const raw=localStorage.getItem('cpugliese_v2');
+    if(!raw)return;
+    const p=JSON.parse(raw);
+    if(p.state){
+      // Ensure all arrays exist
+      state.risp   = p.state.risp   || [];
+      state.spesa  = p.state.spesa  || [];
+      state.veleno = p.state.veleno || [];
+      state.sangue = [];  // sangue is always recomputed
+    }
+    if(Array.isArray(p.obiettivi))obiettivi=p.obiettivi;
+    if(p.loanData)loanData=p.loanData;
+    if(p.nextId)nextId=p.nextId;
+    if(p.nextObId)nextObId=p.nextObId;
+    if(p.nextObEntryId)nextObEntryId=p.nextObEntryId;
+    if(p.lang&&LANGS[p.lang]){
+      currentLang=p.lang;
+      document.querySelectorAll('.lang-btn').forEach(b=>{
+        const isActive=b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+p.lang+"'");
+        b.classList.toggle('active',isActive);
+      });
+    }
+  }catch(e){console.warn('loadData error',e);}
+}
+
+// ── UTILS ─────────────────────────────────────────────────────
+function fmt(v){const a=Math.abs(v);const s=a.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');return(v<0?'-€ ':'€ ')+s;}
+function today(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');}
+function thisMonth(){const d=new Date();return String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();}
+function dateLabel(){const loc={it:'it-IT',en:'en-GB',es:'es-ES',sk:'sk-SK'}[currentLang]||'it-IT';return new Date().toLocaleDateString(loc,{day:'2-digit',month:'short',year:'numeric'});}
+
+// ── PERCENTUALI ───────────────────────────────────────────────
+function calcPct(entries){
+  const tod=today(),mon=thisMonth();
+  const yest=new Date();yest.setDate(yest.getDate()-1);
+  const yKey=String(yest.getDate()).padStart(2,'0')+'/'+String(yest.getMonth()+1).padStart(2,'0');
+  const prev=new Date();prev.setMonth(prev.getMonth()-1);
+  const prevMon=String(prev.getMonth()+1).padStart(2,'0')+'/'+prev.getFullYear();
+  const todV=entries.filter(e=>e.date===tod).reduce((s,e)=>s+e.val,0);
+  const yestV=entries.filter(e=>e.date===yKey).reduce((s,e)=>s+e.val,0);
+  const monV=entries.filter(e=>e.month===mon).reduce((s,e)=>s+e.val,0);
+  const prevV=entries.filter(e=>e.month===prevMon).reduce((s,e)=>s+e.val,0);
+  const dp=yestV===0?(todV>0?100:0):Math.round((todV-yestV)/yestV*100);
+  const mp=prevV===0?(monV>0?100:0):Math.round((monV-prevV)/prevV*100);
+  return{dayPct:dp,monPct:mp};
+}
+function renderPct(kind,entries){
+  const el=document.getElementById('pct-'+kind);if(!el)return;
+  const{dayPct,monPct}=calcPct(entries);
+  const arrow=v=>v>0?'▲':v<0?'▼':'—';
+  const cls=v=>v>0?'pct-up':v<0?'pct-down':'pct-neu';
+  const clsInv=v=>v>0?'pct-down':v<0?'pct-up':'pct-neu';
+  const inv=kind==='spesa';
+  el.innerHTML=`<span class="pct-badge ${inv?clsInv(dayPct):cls(dayPct)}">${arrow(dayPct)} ${t('pctOggi')} ${dayPct>0?'+':''}${dayPct}%</span><span class="pct-badge ${inv?clsInv(monPct):cls(monPct)}">${arrow(monPct)} ${t('pctMese')} ${monPct>0?'+':''}${monPct}%</span>`;
+}
+function renderPctSaldo(){
+  const el=document.getElementById('pct-saldo');if(!el)return;
+  const tod=today(),mon=thisMonth();
+  const yest=new Date();yest.setDate(yest.getDate()-1);
+  const yKey=String(yest.getDate()).padStart(2,'0')+'/'+String(yest.getMonth()+1).padStart(2,'0');
+  const prev=new Date();prev.setMonth(prev.getMonth()-1);
+  const pMon=String(prev.getMonth()+1).padStart(2,'0')+'/'+prev.getFullYear();
+  const dm={},mm={};
+  state.risp.forEach(e=>{dm[e.date]=(dm[e.date]||0)+e.val;mm[e.month]=(mm[e.month]||0)+e.val;});
+  state.spesa.forEach(e=>{dm[e.date]=(dm[e.date]||0)-e.val;mm[e.month]=(mm[e.month]||0)-e.val;});
+  const todV=dm[tod]||0,yestV=dm[yKey]||0,monV=mm[mon]||0,prevV=mm[pMon]||0;
+  const dp=yestV===0?(todV!==0?100:0):Math.round((todV-yestV)/Math.abs(yestV)*100);
+  const mp=prevV===0?(monV!==0?100:0):Math.round((monV-prevV)/Math.abs(prevV)*100);
+  const arrow=v=>v>0?'▲':v<0?'▼':'—',cls=v=>v>0?'pct-up':v<0?'pct-down':'pct-neu';
+  el.innerHTML=`<span class="pct-badge ${cls(dp)}">${arrow(dp)} ${t('pctOggi')} ${dp>0?'+':''}${dp}%</span><span class="pct-badge ${cls(mp)}">${arrow(mp)} ${t('pctMese')} ${mp>0?'+':''}${mp}%</span>`;
+}
+
+// ── OBIETTIVI ─────────────────────────────────────────────────
+function addObiettivo(){
+  const ne=document.getElementById('ob-name'),pe=document.getElementById('ob-price');
+  const name=ne.value.trim(),price=parseFloat(pe.value);
+  if(!name||!price||price<=0){ne.classList.add('shake');setTimeout(()=>ne.classList.remove('shake'),400);return;}
+  obiettivi.push({id:nextObId++,name,price,entries:[]});
+  ne.value='';pe.value='';
+  renderObiettivi();saveData();
+}
+function delObiettivo(id){obiettivi=obiettivi.filter(o=>o.id!==id);renderObiettivi();saveData();}
+
+function addObEntry(obId){
+  const ob=obiettivi.find(o=>o.id===obId);if(!ob)return;
+  const lblEl=document.getElementById('ob-elbl-'+obId);
+  const valEl=document.getElementById('ob-eval-'+obId);
+  const label=lblEl.value.trim()||t('voce');
+  let val=parseFloat(valEl.value.replace(',','.'));
+  if(!val||val<=0){valEl.classList.add('shake');setTimeout(()=>valEl.classList.remove('shake'),400);return;}
+  const current=ob.entries.reduce((s,e)=>s+e.val,0);
+  const remaining=ob.price-current;
+  if(remaining<=0){valEl.value='';return;}
+  val=Math.min(val,remaining);  // CAP al prezzo obiettivo
+  ob.entries.push({id:nextObEntryId++,label,val,date:today(),month:thisMonth()});
+  lblEl.value='';valEl.value='';
+  renderObiettivi();saveData();
+}
+function delObEntry(obId,entryId){
+  const ob=obiettivi.find(o=>o.id===obId);if(!ob)return;
+  ob.entries=ob.entries.filter(e=>e.id!==entryId);
+  renderObiettivi();saveData();
+}
+
+function renderObiettivi(){
+  const list=document.getElementById('ob-list');
+  list.innerHTML='';
+  obiettivi.forEach(ob=>{
+    const current=ob.entries.reduce((s,e)=>s+e.val,0);
+    const pct=Math.min(100,Math.round((current/ob.price)*100));
+    const fill=pct>=100?'#2ECC8C':pct>=60?'#FA9410':'#6B3FA0';
+    const reached=pct>=100;
+    const card=document.createElement('div');
+    card.className='ob-card';
+    card.innerHTML=`
+      <div class="ob-card-top">
+        <span class="ob-card-name">${ob.name}</span>
+        <span class="ob-card-pct">${pct}%</span>
+      </div>
+      <div class="ob-bar-wrap"><div class="ob-bar-fill" style="width:${pct}%;background:${fill};"></div></div>
+      <div class="ob-card-info">
+        ${t('obTotal')}: <span>${fmt(current)}</span> / ${fmt(ob.price)} —
+        ${reached?t('obReached'):t('obMissing')+' <span>'+fmt(ob.price-current)+'</span>'}
+      </div>`;
+    if(!reached){
+      const ir=document.createElement('div');ir.className='ob-entry-row';
+      ir.innerHTML=`<input class="ob-inp" style="flex:1;" id="ob-elbl-${ob.id}" type="text" placeholder="${t('obDescPh')}"><input class="ob-inp" style="width:90px;" id="ob-eval-${ob.id}" type="number" placeholder="0" min="0" step="0.01"><button class="btn-add" style="background:var(--purple);border-radius:10px;font-size:1rem;padding:8px 12px;" onclick="addObEntry(${ob.id})">${t('obAddEntry')}</button>`;
+      card.appendChild(ir);
+    }
+    if(ob.entries.length>0){
+      const el=document.createElement('div');el.className='ob-entry-list';
+      [...ob.entries].reverse().forEach(e=>{
+        const item=document.createElement('div');item.className='ob-entry-item';
+        item.innerHTML=`<span class="ob-entry-lbl">${e.label}</span><span class="ob-entry-date">${e.date}</span><span class="ob-entry-val">${fmt(e.val)}</span><button class="ob-entry-del" onclick="delObEntry(${ob.id},${e.id})">✕</button>`;
+        el.appendChild(item);
+      });
+      card.appendChild(el);
+    }
+    const db=document.createElement('div');db.style.cssText='display:flex;justify-content:flex-end;margin-top:10px;';
+    db.innerHTML=`<button class="ob-del-btn" onclick="delObiettivo(${ob.id})">✕ ${t('obDelBtn')}</button>`;
+    card.appendChild(db);
+    list.appendChild(card);
+  });
+}
+function scrollToObiettivi(){closeMenuDirect();document.getElementById('ob-list').closest('.card').scrollIntoView({behavior:'smooth'});}
+
+// ── ENTRIES ───────────────────────────────────────────────────
+function addEntry(kind){
+  const lblEl=document.getElementById(kind+'-lbl'),valEl=document.getElementById(kind+'-val');
+  const label=lblEl.value.trim()||t('voce');
+  const val=parseFloat(valEl.value.replace(',','.'));
+  if(!val||val<=0){valEl.classList.add('shake');setTimeout(()=>valEl.classList.remove('shake'),400);return;}
+  state[kind].push({id:nextId++,label,val,date:today(),month:thisMonth()});
+  lblEl.value='';valEl.value='';
+  renderSection(kind);renderSaldo();saveData();
+}
+function delEntry(kind,id){state[kind]=state[kind].filter(e=>e.id!==id);renderSection(kind);renderSaldo();saveData();}
+
+function rispBadge(v){if(v>=500)return{text:t('rispBadge2'),color:'var(--green-dark)'};if(v>=100)return{text:t('rispBadge1'),color:'var(--green-dark)'};return null;}
+function spesaBadge(v){if(v>=500)return{text:t('spesaBadge2'),color:'var(--red-dark)'};if(v>=100)return{text:t('spesaBadge1'),color:'var(--yellow-dark)'};return null;}
+
+function renderSection(kind){
+  const entries=state[kind],total=entries.reduce((s,e)=>s+e.val,0);
+  document.getElementById('total-'+kind).textContent=fmt(total);
+  renderPct(kind,entries);
+  const list=document.getElementById('list-'+kind);list.innerHTML='';
+  const badgeFn=kind==='risp'?rispBadge:kind==='spesa'?spesaBadge:null;
+  const accent=kind==='risp'?'var(--green)':kind==='spesa'?'var(--red)':kind==='veleno'?'var(--orange)':'var(--crimson)';
+  const bg=kind==='risp'?'var(--green-pale)':kind==='spesa'?'var(--red-pale)':kind==='veleno'?'var(--orange-pale)':'var(--crimson-pale)';
+  [...entries].reverse().forEach(e=>{
+    const badge=badgeFn?badgeFn(e.val):null;
+    const div=document.createElement('div');div.className='entry-item';
+    div.style.background=badge?(kind==='spesa'&&e.val>=500?'var(--red-pale)':'var(--yellow-pale)'):bg;
+    const row=document.createElement('div');row.className='entry-row';
+    row.innerHTML=`<span class="entry-lbl">${e.label}</span><span class="entry-date">${e.date}</span><span class="entry-val" style="color:${accent}">${fmt(e.val)}</span><button class="entry-del" onclick="delEntry('${kind}',${e.id})">✕</button>`;
+    div.appendChild(row);
+    if(badge){const b=document.createElement('div');b.className='entry-badge';b.style.color=badge.color;b.textContent=badge.text;div.appendChild(b);}
+    list.appendChild(div);
+  });
+  drawChart(kind,modes[kind]);
+}
+
+function renderSaldo(){
+  const rt=state.risp.reduce((s,e)=>s+e.val,0);
+  const st=state.spesa.reduce((s,e)=>s+e.val,0);
+  const vt=state.veleno.reduce((s,e)=>s+e.val,0);
+  const base=rt-st;
+  let saldoFin,warnText='',deficitRimasto=0;
+  if(base<0){
+    const deficit=Math.abs(base),coperto=Math.min(deficit,vt);
+    deficitRimasto=deficit-coperto;saldoFin=-deficitRimasto;
+    if(coperto>=deficit)warnText=t('warnCovers')+' '+fmt(vt-coperto)+'.';
+    else if(coperto>0)warnText=t('warnUsing')+' '+fmt(coperto)+t('warnFrom')+' '+fmt(deficitRimasto)+'.';
+    else warnText=t('warnEmpty')+' '+fmt(deficit)+'.';
+  }else{saldoFin=base;}
+  const sEl=document.getElementById('saldo-val');sEl.textContent=fmt(saldoFin);sEl.style.color=saldoFin>=0?'var(--green)':'#FF1744';
+  document.getElementById('vel-info').textContent=t('velonoInfo')+' '+fmt(vt);
+  const wEl=document.getElementById('warn-box');if(warnText){wEl.textContent=warnText;wEl.style.display='block';}else{wEl.style.display='none';}
+  renderPctSaldo();
+  const sc=document.getElementById('card-sangue');
+  if(deficitRimasto>0){
+    sc.style.display='block';
+    document.getElementById('total-sangue').textContent=fmt(deficitRimasto);
+    document.getElementById('sangue-detail').textContent=t('navRisp')+': '+fmt(rt)+' | '+t('navVeleno')+': '+fmt(vt)+' | '+t('navSpesa')+': '+fmt(st)+' → '+t('obMissing')+' '+fmt(deficitRimasto);
+    const d=today(),m=thisMonth();
+    state.sangue=state.sangue.filter(e=>e.date!==d);
+    state.sangue.push({id:-1,label:'Deficit',val:deficitRimasto,date:d,month:m});
+    drawChart('sangue',modes.sangue);
+  }else{sc.style.display='none';state.sangue=[];}
+  drawSaldoChart(modes.saldo);
+}
+
+function renderAll(){renderSection('risp');renderSection('spesa');renderSection('veleno');renderSaldo();}
+
+// ── SWITCHES ──────────────────────────────────────────────────
+function sectionSwitch(kind,mode){
+  modes[kind]=mode;
+  const a=kind==='risp'?'var(--green)':kind==='spesa'?'var(--red)':'var(--orange)';
+  ['day','month'].forEach(m=>{const btn=document.getElementById(kind+'-sw-'+m);if(m===mode){btn.classList.add('active');btn.classList.remove('inactive');btn.style.background=a;btn.style.color='white';}else{btn.classList.remove('active');btn.classList.add('inactive');btn.style.background='';btn.style.color='';}});
+  drawChart(kind,mode);
+}
+function saldoSwitch(mode){
+  modes.saldo=mode;
+  ['day','month'].forEach(m=>{const btn=document.getElementById('saldo-sw-'+m);if(m===mode){btn.classList.add('active');btn.classList.remove('inactive');btn.style.background='var(--purple)';btn.style.color='white';}else{btn.classList.remove('active');btn.classList.add('inactive');btn.style.background='';btn.style.color='';}});
+  drawSaldoChart(mode);
+}
+function sangueSwitch(mode){
+  modes.sangue=mode;
+  ['day','month'].forEach(m=>{const btn=document.getElementById('sangue-sw-'+m);if(m===mode){btn.classList.add('active');btn.classList.remove('inactive');btn.style.background='#FF1744';btn.style.color='white';}else{btn.classList.remove('active');btn.classList.add('inactive');btn.style.background='';btn.style.color='';}});
+  drawChart('sangue',mode);
+}
+
+// ── GRAFICI ───────────────────────────────────────────────────
+const BAR_W=56,GAP=16,PAD_L=58,PAD_B=48,PAD_T=14,PAD_R=12,H_CHART=200;
+function aggregate(kind,mode){const map={};state[kind].forEach(e=>{const k=mode==='day'?e.date:e.month;map[k]=(map[k]||0)+e.val;});return Object.entries(map).sort((a,b)=>a[0].localeCompare(b[0]));}
+function drawChart(kind,mode){const c=document.getElementById('chart-'+kind);if(!c)return;drawBars(c,aggregate(kind,mode),COLORS[kind]||COLORS.saldo);}
+function drawSaldoChart(mode){
+  const mR={},mS={};
+  state.risp.forEach(e=>{const k=mode==='day'?e.date:e.month;mR[k]=(mR[k]||0)+e.val;});
+  state.spesa.forEach(e=>{const k=mode==='day'?e.date:e.month;mS[k]=(mS[k]||0)+e.val;});
+  const keys=[...new Set([...Object.keys(mR),...Object.keys(mS)])].sort();
+  drawBars(document.getElementById('chart-saldo'),keys.map(k=>[k,Math.abs((mR[k]||0)-(mS[k]||0))]),COLORS.saldo);
+}
+function drawBars(canvas,data,colors){
+  const n=Math.max(data.length,1);
+  canvas.width=Math.max(PAD_L+GAP+n*(BAR_W+GAP)+PAD_R,canvas.parentElement.clientWidth);
+  canvas.height=H_CHART;
+  const ctx=canvas.getContext('2d'),cH=H_CHART-PAD_B-PAD_T,ox=PAD_L,oy=PAD_T+cH;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle=BG_COLOR;ctx.fillRect(0,0,canvas.width,canvas.height);
+  for(let v=0;v<=MAX;v+=100){
+    const gy=oy-(v/MAX)*cH;
+    if(v%1000===0){ctx.strokeStyle='rgba(107,63,160,0.22)';ctx.lineWidth=1.1;ctx.fillStyle='#8888A8';ctx.font='bold 9px system-ui';ctx.textAlign='right';ctx.fillText(v>=1000?(v/1000)+'k':'0',ox-6,gy+3);}
+    else if(v%500===0){ctx.strokeStyle='rgba(107,63,160,0.12)';ctx.lineWidth=0.8;}
+    else{ctx.strokeStyle='rgba(107,63,160,0.06)';ctx.lineWidth=0.4;}
+    ctx.beginPath();ctx.moveTo(ox,gy);ctx.lineTo(canvas.width-PAD_R,gy);ctx.stroke();
+  }
+  ctx.strokeStyle='rgba(107,63,160,0.35)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(ox,PAD_T-4);ctx.lineTo(ox,oy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(canvas.width-PAD_R,oy);ctx.stroke();
+  if(!data.length)return;
+  data.forEach(([lbl,val],i)=>{
+    const capped=Math.min(val,MAX),bh=Math.max((capped/MAX)*cH,4);
+    const bx=ox+GAP+i*(BAR_W+GAP),by=oy-bh,col=colors[i%colors.length];
+    ctx.fillStyle='rgba(0,0,0,0.10)';roundRect(ctx,bx+3,by+4,BAR_W,bh,[8,8,0,0]);ctx.fill();
+    ctx.fillStyle=col;roundRect(ctx,bx,by,BAR_W,bh,[8,8,0,0]);ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,0.12)';ctx.lineWidth=1;roundRect(ctx,bx,by,BAR_W,bh,[8,8,0,0]);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.22)';roundRect(ctx,bx+5,by+4,BAR_W-10,9,[4]);ctx.fill();
+    ctx.fillStyle='#1A1A2E';ctx.font='bold 8px system-ui';ctx.textAlign='center';
+    ctx.fillText(val>=1000?(val/1000).toFixed(1)+'k':val.toFixed(0),bx+BAR_W/2,by-5);
+    ctx.fillStyle='#8888A8';ctx.font='9px system-ui';ctx.fillText(lbl,bx+BAR_W/2,oy+14);
+    const badge=getBadgeForBar(val,colors);
+    if(badge){ctx.fillStyle=badge.color;ctx.font='bold italic 7px system-ui';ctx.fillText(badge.short,bx+BAR_W/2,by-15);}
+  });
+}
+function getBadgeForBar(val,colors){
+  if(colors===COLORS.spesa){if(val>=500)return{short:t('barEnorme'),color:'#AD1E3D'};if(val>=100)return{short:t('barGrande'),color:'#7A5A00'};}
+  else if(colors===COLORS.risp){if(val>=500)return{short:t('barOttimo'),color:'#14684A'};if(val>=100)return{short:t('barBene'),color:'#14684A'};}
+  return null;
+}
+function roundRect(ctx,x,y,w,h,radii){
+  const r=Array.isArray(radii)?radii:[radii],tl=r[0]||0,tr=r[1]||r[0]||0,br=r[2]||r[0]||0,bl=r[3]||r[0]||0;
+  ctx.beginPath();ctx.moveTo(x+tl,y);ctx.lineTo(x+w-tr,y);ctx.quadraticCurveTo(x+w,y,x+w,y+tr);ctx.lineTo(x+w,y+h-br);ctx.quadraticCurveTo(x+w,y+h,x+w-br,y+h);ctx.lineTo(x+bl,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-bl);ctx.lineTo(x,y+tl);ctx.quadraticCurveTo(x,y,x+tl,y);ctx.closePath();
+}
+
+// ── MENU ──────────────────────────────────────────────────────
+function openMenu(){document.getElementById('menu-modal').classList.add('open');}
+function closeMenu(e){if(e.target===document.getElementById('menu-modal'))closeMenuDirect();}
+function closeMenuDirect(){document.getElementById('menu-modal').classList.remove('open');}
+function askReset(){closeMenuDirect();document.getElementById('confirm-reset').classList.add('open');}
+function doReset(){
+  state={risp:[],spesa:[],veleno:[],sangue:[]};
+  obiettivi=[];
+  loanData=null;
+  nextId=1;nextObId=1;nextObEntryId=1;
+  // Only reset clears localStorage
+  try{
+    localStorage.removeItem('cpugliese_v2');
+    // Remove old keys too
+    ['cpugliese_state','cpugliese_obiettivi','cpugliese_nextId','cpugliese_nextObId','cpugliese_nextObEId','cpugliese_lang'].forEach(k=>localStorage.removeItem(k));
+  }catch(e){}
+  document.getElementById('card-sangue').style.display='none';
+  document.getElementById('confirm-reset').classList.remove('open');
+  renderAll();renderObiettivi();renderLoan();
+}
+function confirmExit(){closeMenuDirect();document.getElementById('confirm-exit').classList.add('open');}
+
+// ── START ─────────────────────────────────────────────────────
+function startApp(){
+  document.getElementById('landing').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('hdr-date').textContent=dateLabel();
+  renderAll();renderObiettivi();renderLoan();
+}
+window.addEventListener('resize',()=>{if(document.getElementById('app').style.display!=='none')renderAll();});
+
+// ── PRESTITO ──────────────────────────────────────────────────
+let loanData = null; // {amount, monthlyRate, annualRate, startMonth, payment}
+
+function syncLoanRates(source){
+  const mEl=document.getElementById('loan-monthly-rate');
+  const aEl=document.getElementById('loan-annual-rate');
+  if(source==='monthly'){
+    const m=parseFloat(mEl.value);
+    if(!isNaN(m)&&m>0){aEl.value=(((1+m/100)**12-1)*100).toFixed(3);}
+  } else {
+    const a=parseFloat(aEl.value);
+    if(!isNaN(a)&&a>0){mEl.value=(((1+a/100)**(1/12)-1)*100).toFixed(3);}
+  }
+}
+
+function saveLoan(){
+  const amount=parseFloat(document.getElementById('loan-amount').value);
+  const monthly=parseFloat(document.getElementById('loan-monthly-rate').value);
+  const annual=parseFloat(document.getElementById('loan-annual-rate').value);
+  const start=document.getElementById('loan-start').value.trim();
+  const payment=parseFloat(document.getElementById('loan-payment').value);
+  if(!amount||amount<=0||(!monthly&&!annual)||!start||!payment||payment<=0){
+    ['loan-amount','loan-monthly-rate','loan-start','loan-payment'].forEach(id=>{
+      const el=document.getElementById(id);if(!el.value){el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),400);}
+    });
+    return;
+  }
+  const mRate=monthly||((1+annual/100)**(1/12)-1)*100;
+  const aRate=annual||((1+monthly/100)**12-1)*100;
+  loanData={amount,monthlyRate:mRate,annualRate:aRate,startMonth:start,payment};
+  saveData();
+  renderLoan();
+}
+
+function deleteLoan(){
+  loanData=null;
+  document.getElementById('loan-amount').value='';
+  document.getElementById('loan-monthly-rate').value='';
+  document.getElementById('loan-annual-rate').value='';
+  document.getElementById('loan-start').value='';
+  document.getElementById('loan-payment').value='';
+  saveData();
+  renderLoan();
+}
+
+function renderLoan(){
+  const wrap=document.getElementById('loan-overview-wrap');
+  const form=document.getElementById('loan-form');
+  if(!loanData){wrap.style.display='none';form.style.display='block';return;}
+
+  // Populate form with saved values
+  document.getElementById('loan-amount').value=loanData.amount;
+  document.getElementById('loan-monthly-rate').value=loanData.monthlyRate.toFixed(3);
+  document.getElementById('loan-annual-rate').value=loanData.annualRate.toFixed(3);
+  document.getElementById('loan-start').value=loanData.startMonth;
+  document.getElementById('loan-payment').value=loanData.payment;
+
+  wrap.style.display='block';
+
+  // Build monthly schedule for 12 months
+  const r=loanData.monthlyRate/100;
+  let debt=loanData.amount;
+  const rows=[];
+  let [sm,sy]=loanData.startMonth.split('/').map(Number);
+  let totalInterest=0,totalPayment=0;
+
+  for(let i=0;i<12&&debt>0;i++){
+    const interest=debt*r;
+    const principal=Math.min(loanData.payment-interest,debt);
+    const actualPayment=principal>0?Math.min(loanData.payment,debt+interest):0;
+    debt=Math.max(0,debt-principal);
+    totalInterest+=interest;
+    totalPayment+=actualPayment;
+    const label=String(sm).padStart(2,'0')+'/'+sy;
+    rows.push({label,interest,principal:Math.max(0,principal),payment:actualPayment,debt});
+    sm++;if(sm>12){sm=1;sy++;}
+    if(debt<=0)break;
+  }
+
+  // Stats cards
+  const stats=document.getElementById('loan-stats');
+  stats.innerHTML=`
+    <div style="background:var(--purple-pale);border-radius:12px;padding:10px;text-align:center;">
+      <div style="font-size:0.7rem;color:var(--purple);font-weight:700;">${t('loanAnnualRate')}</div>
+      <div style="font-size:1.2rem;font-weight:900;color:var(--purple);">${loanData.annualRate.toFixed(2)}%</div>
+    </div>
+    <div style="background:var(--orange-pale);border-radius:12px;padding:10px;text-align:center;">
+      <div style="font-size:0.7rem;color:var(--orange-dark);font-weight:700;">${t('loanTotalInterest')}</div>
+      <div style="font-size:1.2rem;font-weight:900;color:var(--orange);">${fmt(totalInterest)}</div>
+    </div>
+    <div style="background:var(--green-pale);border-radius:12px;padding:10px;text-align:center;">
+      <div style="font-size:0.7rem;color:var(--green-dark);font-weight:700;">${t('loanDebt')}</div>
+      <div style="font-size:1.2rem;font-weight:900;color:var(--green);">${fmt(rows[rows.length-1]?.debt||0)}</div>
+    </div>`;
+
+  // Table
+  const thead=document.getElementById('loan-thead');
+  const tbody=document.getElementById('loan-tbody');
+  thead.innerHTML=`<tr style="background:var(--purple);color:white;">
+    <th style="padding:8px 6px;border-radius:8px 0 0 0;text-align:left;">${t('loanMonth')}</th>
+    <th style="padding:8px 6px;text-align:right;">${t('loanPayment')}</th>
+    <th style="padding:8px 6px;text-align:right;">${t('loanInterest')}</th>
+    <th style="padding:8px 6px;border-radius:0 8px 0 0;text-align:right;">${t('loanDebt')}</th>
+  </tr>`;
+  tbody.innerHTML=rows.map((r,i)=>`
+    <tr style="background:${i%2===0?'var(--bg)':'white'};">
+      <td style="padding:7px 6px;font-weight:700;color:var(--purple);">${r.label}</td>
+      <td style="padding:7px 6px;text-align:right;font-weight:700;">${fmt(r.payment)}</td>
+      <td style="padding:7px 6px;text-align:right;color:var(--orange);font-weight:600;">${fmt(r.interest)}</td>
+      <td style="padding:7px 6px;text-align:right;color:${r.debt<=0?'var(--green)':'var(--text)'};font-weight:${r.debt<=0?'800':'500'};">${r.debt<=0?'✅ 0,00':fmt(r.debt)}</td>
+    </tr>`).join('');
+}
+
+function scrollToLoan(){closeMenuDirect();document.getElementById('card-loan').scrollIntoView({behavior:'smooth'});}
+
+// ── AUTO INIT — carica dati e lingua al caricamento pagina ───
+(function(){
+  try{
+    const raw=localStorage.getItem('cpugliese_v2');
+    if(!raw){
+      // Prova anche old keys
+      const oldState=localStorage.getItem('cpugliese_state');
+      if(oldState){loadData();}
+      return;
+    }
+    const p=JSON.parse(raw);
+    // Ripristina lingua subito, prima di tutto
+    if(p.lang&&LANGS[p.lang]){
+      currentLang=p.lang;
+      document.querySelectorAll('.lang-btn').forEach(b=>{
+        const isActive=b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+p.lang+"'");
+        b.classList.toggle('active',isActive);
+      });
+      applyTranslations();
+    }
+    // Carica tutti i dati
+    if(p.state){
+      state.risp   = p.state.risp   || [];
+      state.spesa  = p.state.spesa  || [];
+      state.veleno = p.state.veleno || [];
+      state.sangue = [];
+    }
+    if(Array.isArray(p.obiettivi))obiettivi=p.obiettivi;
+    if(p.loanData)loanData=p.loanData;
+    if(p.nextId)nextId=p.nextId;
+    if(p.nextObId)nextObId=p.nextObId;
+    if(p.nextObEntryId)nextObEntryId=p.nextObEntryId;
+  }catch(e){console.warn('Auto-init error',e);}
+
+  // Avvia overlay ruoli (asincrono — carica dal cloud)
+  initRoleOverlay();
+})();
+</script>
+</body>
+</html>
